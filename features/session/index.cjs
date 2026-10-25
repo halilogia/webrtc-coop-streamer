@@ -22,12 +22,11 @@ function presence(){for(const ws of clients)send(ws,{type:'presence',guest:!!gue
 let inputQueue=Promise.resolve();
 function enqueue(fn){inputQueue=inputQueue.then(fn).catch(e=>console.error('Input:',e.message))}
 function release(ws){for(const code of ws.held){const key=allowedKey(ws.role,code);if(key)enqueue(()=>page.keyboard.up(key))}ws.held.clear()}
-const html=fs.readFileSync(path.join(root,'shared/index.html'));
 const server=http.createServer((req,res)=>{
   const u=new URL(req.url,'http://localhost');
   res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');
   if(u.pathname==='/health'){res.setHeader('Content-Type','application/json');res.end(JSON.stringify({ready:!!cdp,frames,inputs,guest:!!guest}));return}
-  if(u.pathname==='/'){res.setHeader('Content-Type','text/html; charset=utf-8');res.end(html);return}
+  if(u.pathname==='/'){res.setHeader('Content-Type','text/html; charset=utf-8');res.end(fs.readFileSync(path.join(root,'shared/index.html')));return}
   res.writeHead(404);res.end();
 });
 const wss=new WS.Server({noServer:true,maxPayload:2048});
