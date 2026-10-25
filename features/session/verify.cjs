@@ -1,0 +1,21 @@
+const assert=require('node:assert/strict');const fs=require('node:fs');const path=require('node:path');
+const {load}=require('../../plugins/index.cjs');const WS=load('ws').WebSocket||load('ws');const jpeg=load('jpeg-js');
+const root=path.resolve(__dirname,'../..');const session=JSON.parse(fs.readFileSync(path.join(root,'local/session.json')));
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function connect(source){const u=new URL(source),token=u.hash.slice(1);u.hash='';u.protocol=u.protocol==='https:'?'wss:':'ws:';u.pathname='/play';u.searchParams.set('token',token);const ws=new WS(u);ws.last=null;ws.count=0;ws.held=[];ws.on('message',(d,b)=>{if(b){ws.last=d;ws.count++;ws.send(JSON.stringify({type:'frameAck'}))}});await new Promise((r,j)=>{ws.once('open',r);ws.once('error',j);setTimeout(()=>j(new Error('Connection timeout')),15000).unref()});ws.sendJSON=m=>ws.send(JSON.stringify(m));ws.beat=setInterval(()=>{if(ws.readyState===1)ws.sendJSON({type:'heartbeat',held:ws.held})},250);ws.on('close',()=>clearInterval(ws.beat));for(let i=0;i<60&&!ws.last;i++)await wait(100);assert.ok(ws.last,'Live game image received');return ws}
+function position(ws,color){const image=jpeg.decode(ws.last);let total=0,sum=0;const [lo,hi]=color==='blue'?[538,579]:[630,673];for(let y=lo;y<hi;y++)for(let x=35;x<380;x++){const i=(y*image.width+x)*4;const [r,g,b]=image.data.subarray(i,i+3);if(color==='blue'?b>125&&g>95&&b>r*1.45:r>140&&r>g*1.6&&r>b*1.6){sum+=x;total++}}assert.ok(total>40,`Character ${color} detected`);return sum/total}
+async function move(ws,code,duration){ws.held=[code];ws.sendJSON({type:'key',code,down:true});await wait(duration);ws.sendJSON({type:'key',code,down:false});ws.held=[];await wait(2200)}
+(async()=>{let host,guest;const results=[];try{
+  host=await connect(session.hostUrl);guest=await connect(session.guestUrl);await wait(1000);
+  const blue0=position(guest,'blue'),red0=position(host,'red');
+  await move(guest,'ArrowRight',300);assert.ok(Math.abs(position(host,'red')-red0)<5,'Guest cannot control host character');results.push('Guest forbidden arrow key rejected');
+  await move(guest,'KeyD',450);const blue1=position(guest,'blue');assert.ok(blue1>blue0+8,`Watergirl moved: ${blue0.toFixed(1)} -> ${blue1.toFixed(1)}`);results.push(`Public HTTPS guest moves Watergirl: ${blue0.toFixed(1)} -> ${blue1.toFixed(1)}`);
+  await move(host,'ArrowRight',300);const red1=position(host,'red');assert.ok(red1>red0+8,'Fireboy moved independently');results.push(`Local host moves Fireboy: ${red0.toFixed(1)} -> ${red1.toFixed(1)}`);
+  // Simulate a lost key-up while input heartbeat still reaches the server.
+  guest.held=['KeyD'];guest.sendJSON({type:'key',code:'KeyD',down:true});await wait(200);guest.held=[];await wait(900);const stopped1=position(host,'blue');await wait(700);const stopped2=position(host,'blue');assert.ok(Math.abs(stopped2-stopped1)<5,'Heartbeat reconciles dropped key-up');results.push('Dropped key-up recovered by heartbeat');
+  // Stop heartbeats: the watchdog must release a held movement key.
+  clearInterval(guest.beat);guest.sendJSON({type:'key',code:'KeyA',down:true});await wait(2100);const watchdog1=position(host,'blue');await wait(700);assert.ok(Math.abs(position(host,'blue')-watchdog1)<5,'Watchdog releases stale movement');results.push('Missing heartbeat releases held keys');
+  guest.close();await wait(500);guest=await connect(session.guestUrl);results.push('Public guest reconnect succeeds');
+  const red2=position(host,'red');guest.sendJSON({type:'click',x:.5,y:.5});guest.sendJSON({type:'key',code:'Escape',down:true});await wait(400);assert.ok(Math.abs(position(host,'red')-red2)<5);results.push('Guest mouse and arbitrary key commands ignored');
+  fs.writeFileSync(path.join(root,'local/verified-game.jpg'),host.last);fs.writeFileSync(path.join(root,'local/verification.json'),JSON.stringify({time:new Date().toISOString(),results,hostFrames:host.count,guestFrames:guest.count,scope:'Two automated clients on one PC; guest uses public Cloudflare HTTPS tunnel. A separate remote PC is unverified.'},null,2));console.log(results.join('\n'));console.log('RESULT: PASS');
+}finally{host?.close();guest?.close()}})().catch(e=>{console.error(e);process.exitCode=1});
