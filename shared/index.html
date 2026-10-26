@@ -1,12 +1,140 @@
-<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ateş ve Su · Uzaktan Birlikte</title>
+<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Ateş ve Su · Uzaktan Birlikte</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#101714;color:#eef5e7;font:16px system-ui}main{max-width:1100px;margin:auto;padding:22px}header{display:flex;align-items:center;justify-content:space-between;gap:16px}h1{font-size:26px;margin:0}h1 span{color:#ff975b}h1 em{color:#76d7e9;font-style:normal}.status{color:#c0d2b4}#screen{display:block;width:min(100%,max(280px,calc(133.333dvh - 307px)));aspect-ratio:4/3;object-fit:contain;background:#050906;margin:16px auto;border:1px solid #405442;border-radius:12px;touch-action:none}button{background:#d8edbc;color:#172311;border:0;border-radius:8px;padding:12px 18px;font:inherit;cursor:pointer}p{color:#c0d2b4;line-height:1.6}#invite{word-break:break-all;color:#8de5ef}#tools{display:none}.keys{display:flex;gap:12px;justify-content:center}.keys button{min-width:70px;touch-action:none}a{color:#9de5ed}small{color:#a5b69c}
-</style><main><header><h1><span>Ateş</span> ve <em>Su</em> <small>· Forest Temple</small></h1><span id="status">Bağlanıyor…</span></header><p id="role"></p><img id="screen" alt="Özgün oyun oturumunun canlı görüntüsü"><div class="keys" id="keys"></div><div id="tools"><p>Arkadaşına bu bağlantıyı gönder:</p><a id="invite"></a><p><button id="copy">Bağlantıyı kopyala</button> <button id="reload">Oyunu yeniden yükle</button> <button id="stop">Misafiri çıkar / bağlantıyı yenile</button></p><small>Oyun menüsünde fareyi kullanabilirsin. Misafir yalnızca W/A/D tuşlarını gönderir.</small></div><p id="info">Görüntü yalnızca bu oyunun ayrı tarayıcı oturumundan gelir. Bağlantı kopunca basılı tuşlar bırakılır. Ses aktarımı yoktur.</p></main><script>
-const token=location.hash.slice(1);let ws,role,held=new Set(),lastUrl;const screen=document.querySelector('#screen'),statusEl=document.querySelector('#status');
-function send(x){if(ws?.readyState===1)ws.send(JSON.stringify(x))}
-function release(){for(const code of held)send({type:'key',code,down:false});held.clear()}
-function key(code,down){const valid=role==='host'?['ArrowLeft','ArrowRight','ArrowUp']:['KeyA','KeyW','KeyD'];if(!valid.includes(code))return false;if(down&&!held.has(code)){held.add(code);send({type:'key',code,down:true})}else if(!down&&held.has(code)){held.delete(code);send({type:'key',code,down:false})}return true}
-function connect(){ws=new WebSocket(`${location.protocol==='https:'?'wss':'ws'}://${location.host}/play?token=${encodeURIComponent(token)}`);ws.binaryType='blob';ws.onmessage=e=>{if(e.data instanceof Blob){const next=URL.createObjectURL(e.data);screen.onload=()=>{if(lastUrl)URL.revokeObjectURL(lastUrl);lastUrl=next;send({type:'frameAck'})};screen.src=next;return}const m=JSON.parse(e.data);if(m.type==='hello'){role=m.role;statusEl.textContent='Bağlı';document.querySelector('#role').textContent=role==='host'?'Sen Ateşsin · ← ↑ → ile oyna. Arkadaşın Su karakterini yönetir.':'Sen Susun · A / W / D ile oyna. Ev sahibi Ateş karakterini yönetir.';document.querySelector('#tools').style.display=role==='host'?'block':'none';document.querySelector('#keys').replaceChildren();for(const [label,code]of(role==='host'?[['←','ArrowLeft'],['↑','ArrowUp'],['→','ArrowRight']]:[['A','KeyA'],['W','KeyW'],['D','KeyD']])){const b=document.createElement('button');b.textContent=label;b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);key(code,true)};b.onpointerup=b.onpointercancel=()=>key(code,false);document.querySelector('#keys').append(b)}}if(m.type==='invite'){document.querySelector('#invite').textContent=m.url;document.querySelector('#invite').href=m.url}if(m.type==='presence')statusEl.textContent=m.guest?'İki oyuncu bağlı':'Misafir bekleniyor';if(m.type==='error')statusEl.textContent=m.message};ws.onclose=e=>{release();statusEl.textContent=e.code===4001?'Bağlantı geçersiz veya başka oyuncu bağlı':'Bağlantı kesildi';if(e.code!==4001)setTimeout(connect,1500)}}
-document.addEventListener('keydown',e=>{if(key(e.code,true))e.preventDefault()});document.addEventListener('keyup',e=>{if(key(e.code,false))e.preventDefault()});window.addEventListener('blur',release);document.addEventListener('visibilitychange',()=>{if(document.hidden)release()});setInterval(()=>send({type:'heartbeat',held:[...held]}),300);
-screen.onclick=e=>{if(role==='host'){const r=screen.getBoundingClientRect();send({type:'click',x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height})}};document.querySelector('#copy').onclick=()=>navigator.clipboard.writeText(document.querySelector('#invite').href);document.querySelector('#stop').onclick=()=>send({type:'rotate'});document.querySelector('#reload').onclick=()=>send({type:'reload'});connect();
+*{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:#405442 #0c140f}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-track{background:#0c140f}::-webkit-scrollbar-thumb{background:#405442;border-radius:4px}::-webkit-scrollbar-thumb:hover{background:#5a7360}::-webkit-scrollbar-corner{background:#0c140f}body{margin:0;background:radial-gradient(1200px 600px at 10% -10%,#16221b 0,#101714 60%);color:#eef5e7;font:16px system-ui;min-height:100dvh}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;max-width:1500px;margin:auto;padding:16px}
+.stage{min-width:0}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}h1{font-size:24px;margin:0}h1 span{color:#ff975b}h1 em{color:#76d7e9;font-style:normal}h1 small{color:#a5b69c;font-size:14px;font-weight:400}
+.top-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.status{color:#c0d2b4;font-size:14px}
+.presence{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;font-size:13px;font-weight:600;border:1px solid #2d3e31;background:rgba(22,34,27,.7);backdrop-filter:blur(8px)}
+.presence i{width:9px;height:9px;border-radius:50%;background:#e8c547;box-shadow:0 0 0 0 rgba(232,197,71,.6);animation:pulse 1.6s infinite}
+.presence.on{color:#9df0b0;border-color:#2f6b43}.presence.on i{background:#3fdc72;box-shadow:0 0 0 0 rgba(63,220,114,.6)}
+.presence.wait{color:#f0dc8a;border-color:#6b5e2a}
+@keyframes pulse{70%{box-shadow:0 0 0 8px rgba(0,0,0,0)}100%{box-shadow:0 0 0 0 rgba(0,0,0,0)}}
+button{background:#d8edbc;color:#172311;border:0;border-radius:8px;padding:10px 16px;font:inherit;cursor:pointer}button:hover{filter:brightness(1.06)}
+p{color:#c0d2b4;line-height:1.5;margin:8px 0}#role{margin:10px 0 6px}#invite{word-break:break-all;color:#8de5ef}#tools{display:none}a{color:#9de5ed}small{color:#a5b69c}
+.keys{display:flex;gap:12px;justify-content:center;margin:8px 0}.keys button{min-width:70px;touch-action:none}
+.glass{background:rgba(22,34,27,.72);border:1px solid #2d3e31;border-radius:10px;backdrop-filter:blur(10px)}
+.hud{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;padding:7px 12px;margin:8px 0;font-size:12px;color:#a5b69c;font-variant-numeric:tabular-nums}
+.hud b{color:#eef5e7;font-weight:600;margin-left:4px}.hud .t{margin-left:auto}.hud .t b{color:#8de5ef}
+.quality-bar{display:flex;align-items:center;justify-content:center;gap:12px;margin:8px auto;padding:6px 14px;flex-wrap:wrap}
+.quality-bar label{color:#d8edbc;font-size:14px;font-weight:500}
+.quality-bar select{background:#0c140f;color:#eef5e7;border:1px solid #405442;border-radius:6px;padding:6px 10px;font:inherit;font-size:14px;cursor:pointer}
+.quality-bar span{font-size:13px;color:#8de5ef}
+.screen-container{position:relative;margin:10px auto;display:flex;justify-content:center;align-items:center}
+.gameScreen{display:block;width:min(100%,max(280px,calc(133.333dvh - 360px)));aspect-ratio:4/3;object-fit:contain;background:#050906;border:1px solid #405442;border-radius:12px;touch-action:none;cursor:pointer}
+.fs-toggle{position:absolute;top:12px;right:16px;display:flex;align-items:center;gap:6px;background:rgba(16,23,20,.85);color:#eef5e7;border:1px solid #405442;border-radius:8px;padding:7px 12px;font-size:13px;font-weight:500;backdrop-filter:blur(6px);transition:background .15s,border-color .15s;z-index:10}
+.fs-toggle:hover{background:rgba(40,58,45,.95);border-color:#8de5ef;color:#fff}
+svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.chat{display:flex;flex-direction:column;position:sticky;top:16px;height:calc(100dvh - 32px);min-height:320px;overflow:hidden}
+.chat-head{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid #2d3e31;font-weight:600;font-size:14px}
+.chat-log{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px;scrollbar-width:thin;scrollbar-color:#405442 transparent}
+.chat-log::-webkit-scrollbar{width:6px}.chat-log::-webkit-scrollbar-track{background:transparent}.chat-log::-webkit-scrollbar-thumb{background:#405442;border-radius:3px}.chat-log::-webkit-scrollbar-thumb:hover{background:#5a7360}
+.msg{max-width:88%;padding:7px 11px;border-radius:12px;font-size:14px;line-height:1.4;word-break:break-word;border:1px solid transparent}
+.msg small{display:block;font-size:11px;opacity:.75;margin-bottom:2px}
+.msg.host{align-self:flex-start;background:rgba(255,151,91,.16);border-color:rgba(255,151,91,.4);color:#ffe3d1}
+.msg.guest{align-self:flex-start;background:rgba(118,215,233,.14);border-color:rgba(118,215,233,.4);color:#d6f6fb}
+.msg.me{align-self:flex-end}
+.msg.sys{align-self:center;max-width:100%;background:none;color:#a5b69c;font-size:12px;text-align:center;padding:2px}
+.chat-form{display:flex;gap:8px;padding:10px;border-top:1px solid #2d3e31}
+.chat-form input{flex:1;min-width:0;background:#0c140f;color:#eef5e7;border:1px solid #405442;border-radius:8px;padding:9px 11px;font:inherit;font-size:14px}.chat-form input:focus{outline:none;border-color:#8de5ef}
+.chat-form button{display:flex;align-items:center;justify-content:center;padding:0 12px}
+.pad-badge{display:none}.pad-badge.show{display:inline-flex}
+.voice{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid #2d3e31}
+.voice button{display:inline-flex;align-items:center;gap:6px;padding:7px 10px;font-size:13px;background:#0c140f;color:#eef5e7;border:1px solid #405442}
+.voice button.on{border-color:#3fdc72;color:#9df0b0}.voice button.talking{background:rgba(63,220,114,.18);box-shadow:0 0 0 2px rgba(63,220,114,.35)}
+.voice .vol{display:flex;align-items:center;gap:8px;flex:1 1 100%;font-size:12px;color:#a5b69c}
+.voice input[type=range]{flex:1;min-width:0;accent-color:#8de5ef;background:transparent}
+.touch-controls{display:none}
+html.touch{overscroll-behavior-y:none}html.touch body{touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+html.touch .chat-log,html.touch .chat-form input{-webkit-user-select:text;user-select:text}
+html.touch .touch-controls{display:block;position:fixed;left:0;right:0;bottom:0;height:0;z-index:20;pointer-events:none;touch-action:none}
+html.touch .keys{display:none}
+.tc{position:absolute;bottom:max(18px,env(safe-area-inset-bottom));width:76px;height:76px;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(22,34,27,.55);border:2px solid rgba(141,229,239,.5);color:#eef5e7;pointer-events:auto;touch-action:none;backdrop-filter:blur(6px)}
+.tc svg{width:36px;height:36px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.tc.on{background:rgba(141,229,239,.35);border-color:#8de5ef}
+.tc-left{left:max(16px,env(safe-area-inset-left))}.tc-right{left:calc(max(16px,env(safe-area-inset-left)) + 92px)}
+.tc-jump{right:max(20px,env(safe-area-inset-right));width:104px;height:104px;border-color:rgba(255,151,91,.6)}.tc-jump.on{background:rgba(255,151,91,.35);border-color:#ff975b}
+:fullscreen,:-webkit-full-screen{background:#000!important;width:100vw!important;height:100vh!important;max-width:none!important;margin:0!important;padding:0!important;display:flex!important;align-items:center!important;justify-content:center!important}
+:fullscreen .gameScreen,:-webkit-full-screen .gameScreen{width:100vw!important;height:100vh!important;max-width:none!important;max-height:none!important;border:none!important;border-radius:0!important;aspect-ratio:4/3!important;object-fit:contain!important;background:#000!important}
+:fullscreen .fs-toggle,:-webkit-full-screen .fs-toggle{top:20px;right:20px;opacity:.6}
+:fullscreen .fs-toggle:hover,:-webkit-full-screen .fs-toggle:hover{opacity:1}
+@media(max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}.chat{position:static;height:360px}.gameScreen{width:100%}}
+</style><div class="layout"><main class="stage"><header><h1><span>Ateş</span> ve <em>Su</em> <small>· Forest Temple</small></h1><div class="top-right"><span class="presence on pad-badge" id="padBadge" role="status"><svg class="i" viewBox="0 0 24 24"><path d="M6 12h4M8 10v4M15 13h.01M18 11h.01"/><path d="M17.32 5H6.68a4 4 0 0 0-3.98 3.59L2 17a2 2 0 0 0 3.4 1.4L8 16h8l2.6 2.4A2 2 0 0 0 22 17l-.7-8.41A4 4 0 0 0 17.32 5z"/></svg><span id="padText"></span></span><span class="presence wait" id="presence"><i></i><span id="presenceText">Arkadaş Bekleniyor (Link Panoda)</span></span><span class="status" id="status">Bağlanıyor…</span></div></header><p id="role"></p>
+<div class="hud glass" id="hud" aria-label="Canlı telemetri"><span>RTT<b id="hudRtt">--</b></span><span>Jitter<b id="hudJitter">--</b></span><span>Kayıp<b id="hudLoss">--</b></span><span>FPS<b id="hudFps">--</b></span><span>Çözünürlük<b id="hudRes">--</b></span><span>Bitrate<b id="hudBps">--</b></span><span class="t">Aktarım<b id="hudTransport">--</b></span></div>
+<div class="quality-bar glass"><label for="qualitySelect">Çözünürlük & Kalite:</label><select id="qualitySelect"><option value="auto" selected>Otomatik (Ağ Hızına Göre)</option><option value="ultra">Ultra (1080p · 60 FPS)</option><option value="high">Yüksek (720p · 60 FPS)</option><option value="medium">Orta (540p · 60 FPS)</option><option value="low">Düşük (360p · 30 FPS)</option></select><span id="currentQualityBadge">720p (Otomatik)</span></div><p id="transport">Görüntü bağlanıyor…</p><div class="screen-container" id="screenContainer"><video id="liveVideo" class="gameScreen" autoplay muted playsinline style="display:none"></video><img class="gameScreen" id="screen" alt="Özgün oyun oturumunun canlı görüntüsü"><button id="fsBtn" class="fs-toggle" title="Tam Ekran (F)"><svg class="i" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/></svg><span id="fsLabel">Tam Ekran (F)</span></button><div class="touch-controls" id="touchControls" aria-label="Dokunmatik kontroller"><button type="button" class="tc tc-left" data-bit="1" aria-label="Sol"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><button type="button" class="tc tc-right" data-bit="2" aria-label="Sağ"><svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></button><button type="button" class="tc tc-jump" data-bit="4" aria-label="Zıpla"><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></div></div><div class="keys" id="keys"></div><div id="tools"><p>Arkadaşına bu bağlantıyı gönder:</p><a id="invite"></a><p><button id="copy">Bağlantıyı kopyala</button> <button id="reload">Oyunu yeniden yükle</button> <button id="stop">Misafiri çıkar / bağlantıyı yenile</button></p><p><small id="saveInfo">İlerleme yedeği: bekleniyor</small></p><small>Menü, seviye seçimi ve devam et için iki oyuncu da fareyle tıklayabilir. Ateş ← ↑ →, Su A / W / D ile oynar.</small></div><p id="info">Görüntü yalnızca bu oyunun ayrı tarayıcı oturumundan gelir. Tam ekran için ekrandaki butona veya F tuşuna basabilirsin. Oyun sırasında reklamlar engellenir.</p></main>
+<aside class="chat glass" aria-label="Sohbet"><div class="chat-head"><svg class="i" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Sohbet</div><div class="voice" id="voice" aria-label="Sesli sohbet"><button type="button" id="micBtn" aria-pressed="false" title="Mikrofonu aç veya kapat"><svg class="i" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/></svg><span class="label">Mikrofonu Aç</span></button><button type="button" id="pttBtn" aria-pressed="false" title="Açıkken yalnızca V tuşunu basılı tuttuğunda konuşursun"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49M7.76 16.24a6 6 0 0 1 0-8.49M19.07 4.93a10 10 0 0 1 0 14.14M4.93 19.07a10 10 0 0 1 0-14.14"/></svg>Bas-Konuş (V)</button><label class="vol" for="voiceVol"><svg class="i" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4zM15.54 8.46a5 5 0 0 1 0 7.07"/></svg>Arkadaş sesi<input type="range" id="voiceVol" min="0" max="100" step="1" value="100"></label><audio id="peerVoice" autoplay></audio></div><div class="chat-log" id="chatLog" role="log" aria-live="polite"></div><form class="chat-form" id="chatForm" autocomplete="off"><input id="chatInput" maxlength="300" placeholder="Mesaj yaz…" aria-label="Mesaj"><button type="submit" title="Gönder" aria-label="Gönder"><svg class="i" viewBox="0 0 24 24"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg></button></form></aside></div><script src="/mask.js"></script><script src="/stream.js"></script><script>
+const token=location.hash.slice(1);let ws,role,sessionEpoch=null,lastUrl,seatRetries=0;const screen=document.querySelector('#screen'),statusEl=document.querySelector('#status');
+let inputSeq=0;// Returns true when the message went over the WebRTC data channel; reliable=true forces the WebSocket.
+function send(x,reliable){if(x.type==='inputState'||x.type==='key'||x.type==='heartbeat'){x.seq=++inputSeq;if(!reliable&&receiver.input(x))return true}if(ws?.readyState===1)ws.send(JSON.stringify(x));return false}
+const receiver=new CoopVideo(document.querySelector('#liveVideo'),screen,send,document.querySelector('#transport'));window.__coopVideo=receiver;
+const controls=new CoopControls(send),held=controls.held;window.__coopControls=controls;
+document.querySelector('#qualitySelect').addEventListener('change',e=>{receiver.setQuality(e.target.value)});
+const screenContainer=document.querySelector('#screenContainer'),fsBtn=document.querySelector('#fsBtn');
+function toggleFullscreen(){
+  if(!document.fullscreenElement&&!document.webkitFullscreenElement){
+    if(screenContainer.requestFullscreen)screenContainer.requestFullscreen();
+    else if(screenContainer.webkitRequestFullscreen)screenContainer.webkitRequestFullscreen();
+  }else{
+    if(document.exitFullscreen)document.exitFullscreen();
+    else if(document.webkitExitFullscreen)document.webkitExitFullscreen();
+  }
+}
+fsBtn.addEventListener('click',toggleFullscreen);
+function updateFsButton(){
+  const isFs=!!(document.fullscreenElement||document.webkitFullscreenElement);
+  document.querySelector('#fsLabel').textContent=isFs?'Pencereye Dön (F)':'Tam Ekran (F)';
+}
+document.addEventListener('fullscreenchange',updateFsButton);
+document.addEventListener('webkitfullscreenchange',updateFsButton);
+screen.addEventListener('dblclick',toggleFullscreen);
+document.querySelector('#liveVideo').addEventListener('dblclick',toggleFullscreen);
+
+function release(){controls.releaseAll()}
+function key(code,down){return controls.key(code,down)}
+function connect(){ws=new WebSocket(`${location.protocol==='https:'?'wss':'ws'}://${location.host}/play?token=${encodeURIComponent(token)}`);ws.binaryType='blob';ws.onmessage=e=>{if(e.data instanceof Blob){receiver.noteFrame(e.data.size);const next=URL.createObjectURL(e.data);screen.onload=()=>{if(lastUrl)URL.revokeObjectURL(lastUrl);lastUrl=next;send({type:'frameAck'})};screen.src=next;return}const m=JSON.parse(e.data);if(m.type==='rtcOffer')(m.restart?receiver.reoffer(m.offer):receiver.offer(m.offer,m.voiceMid)).catch(()=>receiver.fallback());if(m.type==='rtcIce')receiver.ice(m.candidate).catch(()=>{});if(m.type==='rtcFallback')receiver.fallback(false);if(m.type==='qualityChanged'){const b=document.querySelector('#currentQualityBadge');if(b)b.textContent=`${m.label.split(' ')[0]} (${m.mode==='auto'?'Otomatik':'Sabit'})`}if(m.type==='hello'){role=m.role;sessionEpoch=m.epoch;seatRetries=0;controls.setSession(role,sessionEpoch);statusEl.textContent='Bağlı';document.querySelector('#role').textContent=role==='host'?'Sen Ateşsin · ← ↑ → ile oyna. Arkadaşın Su karakterini yönetir.':'Sen Susun · A / W / D ile oyna. Ev sahibi Ateş karakterini yönetir.';document.querySelector('#tools').style.display=role==='host'?'block':'none';document.querySelector('#keys').replaceChildren();for(const [label,code]of(role==='host'?[['←','ArrowLeft'],['↑','ArrowUp'],['→','ArrowRight']]:[['A','KeyA'],['W','KeyW'],['D','KeyD']])){const b=document.createElement('button');b.textContent=label;b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);key(code,true)};b.onpointerup=b.onpointercancel=()=>key(code,false);document.querySelector('#keys').append(b)}}if(m.type==='saveStatus')document.querySelector('#saveInfo').textContent=m.keys?`İlerleme yedeği: ${m.keys} kayıt · ${new Date(m.savedAt||Date.now()).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})}`:'İlerleme yedeği: henüz kayıt yok';if(m.type==='invite'){document.querySelector('#invite').textContent=m.url;document.querySelector('#invite').href=m.url}if(m.type==='presence'){statusEl.textContent=m.guest?'İki oyuncu bağlı':'Misafir bekleniyor';setFriend(role==='host'?m.guest:m.host)}if(m.type==='chatHistory'){chatLog.replaceChildren();friendOnline=null;for(const c of m.messages)addChat(c)}if(m.type==='chat')addChat(m);if(m.type==='pong')receiver.notePong(performance.now()-m.at);if(m.type==='error')statusEl.textContent=m.message};ws.onclose=e=>{receiver.fallback(false);release();controls.setSession(null,null);friendOnline=null;setFriend(false,true);const seatBusy=e.code===4001&&/Seat occupied|Host connected/.test(e.reason)&&seatRetries<10;statusEl.textContent=seatBusy?'Eski bağlantı kapanıyor, yeniden deneniyor…':e.code===4001?'Bağlantı geçersiz veya başka oyuncu bağlı':'Bağlantı kesildi';if(seatBusy){seatRetries++;setTimeout(connect,2000)}else if(e.code!==4001)setTimeout(connect,1500)}}
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
+  if((e.key==='f'||e.key==='F')&&!e.repeat&&document.activeElement?.tagName!=='INPUT'){toggleFullscreen();e.preventDefault();return;}
+  if(key(e.code,true))e.preventDefault();
+});
+document.addEventListener('keyup',e=>{if(e.target.tagName==='INPUT')return;if(key(e.code,false))e.preventDefault()});window.addEventListener('blur',release);document.addEventListener('visibilitychange',()=>{if(document.hidden)release()});
+function clickGame(e){if(role){const r=e.currentTarget.getBoundingClientRect();send({type:'click',x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height})}};screen.onclick=clickGame;document.querySelector('#liveVideo').onclick=clickGame;document.querySelector('#copy').onclick=()=>navigator.clipboard.writeText(document.querySelector('#invite').href);document.querySelector('#stop').onclick=()=>send({type:'rotate'});document.querySelector('#reload').onclick=()=>{receiver.fallback();send({type:'reload'})};setInterval(()=>{if(ws?.readyState===1&&!receiver.pc)send({type:'rtcStart'})},2000);connect();
+const hud={rtt:'#hudRtt',jitter:'#hudJitter',loss:'#hudLoss',fps:'#hudFps',res:'#hudRes',bps:'#hudBps',transport:'#hudTransport'};
+for(const k in hud)hud[k]=document.querySelector(hud[k]);
+receiver.onTelemetry=t=>{
+  hud.rtt.textContent=t.rtt==null?'--':t.rtt+' ms';hud.jitter.textContent=t.jitter==null?'--':t.jitter+' ms';
+  hud.loss.textContent=t.loss==null?'--':t.loss.toFixed(1)+' %';hud.fps.textContent=t.fps;
+  hud.res.textContent=t.res||'--';hud.bps.textContent=t.bps?(t.bps/1e6).toFixed(1)+' Mbps':'--';hud.transport.textContent=t.transport;
+};
+setInterval(()=>{if(ws?.readyState===1)send({type:'ping',at:performance.now()})},2000);
+const padBadge=document.querySelector('#padBadge');
+controls.onPad=(label,id)=>{padBadge.classList.toggle('show',!!label);padBadge.title=id;document.querySelector('#padText').textContent=label?`Gamepad Bağlandı (${label})`:''};
+function enableTouch(){document.documentElement.classList.add('touch')}
+if('ontouchstart' in window||navigator.maxTouchPoints>0)enableTouch();
+window.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')enableTouch()},{capture:true,passive:true});
+document.addEventListener('gesturestart',e=>e.preventDefault());
+controls.bindTouch(document.querySelector('#touchControls'));
+const voice=new CoopVoice({audio:document.querySelector('#peerVoice'),micBtn:document.querySelector('#micBtn'),pttBtn:document.querySelector('#pttBtn'),volume:document.querySelector('#voiceVol'),onMessage:text=>addChat({role:'sys',text})});
+receiver.onVoice=tx=>voice.attach(tx);window.__coopVoice=voice;
+const chatLog=document.querySelector('#chatLog'),chatInput=document.querySelector('#chatInput');let friendOnline=null;
+function addChat(m){
+  const el=document.createElement('div');
+  if(m.role==='sys'){el.className='msg sys';el.textContent=m.text}
+  else{el.className='msg '+m.role+(m.role===role?' me':'');const who=document.createElement('small');
+    who.textContent=m.sender+' · '+new Date(m.at).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});
+    const body=document.createElement('span');body.textContent=m.text;el.append(who,body)}
+  const stick=chatLog.scrollHeight-chatLog.scrollTop-chatLog.clientHeight<60;
+  chatLog.append(el);while(chatLog.children.length>200)chatLog.firstChild.remove();
+  if(stick||m.role===role)chatLog.scrollTop=chatLog.scrollHeight;
+}
+function setFriend(online,silent){
+  const name=role==='host'?'Su':'Ateş',badge=document.querySelector('#presence');
+  badge.className='presence '+(online?'on':'wait');
+  document.querySelector('#presenceText').textContent=online?'Arkadaşın Bağlandı ('+name+')':(role==='guest'?'Ev Sahibi Bekleniyor':'Arkadaş Bekleniyor (Link Panoda)');
+  if(!silent&&friendOnline!==online&&(online||friendOnline!==null))addChat({role:'sys',text:online?'Arkadaşın ('+name+') odaya bağlandı.':'Arkadaşın ('+name+') bağlantısı koptu.'});
+  friendOnline=online;
+}
+document.querySelector('#chatForm').addEventListener('submit',e=>{e.preventDefault();const text=chatInput.value.trim();if(text){send({type:'chat',text});chatInput.value=''}});
+chatInput.addEventListener('focus',release);
 </script></html>
