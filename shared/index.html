@@ -111,8 +111,10 @@ setInterval(()=>{if(ws?.readyState===1)send({type:'ping',at:performance.now()})}
 const padBadge=document.querySelector('#padBadge');
 controls.onPad=(label,id)=>{padBadge.classList.toggle('show',!!label);padBadge.title=id;document.querySelector('#padText').textContent=label?`Gamepad Bağlandı (${label})`:''};
 function enableTouch(){document.documentElement.classList.add('touch')}
-if('ontouchstart' in window||navigator.maxTouchPoints>0)enableTouch();
-window.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')enableTouch()},{capture:true,passive:true});
+function checkTouch(){if('ontouchstart' in window||navigator.maxTouchPoints>0||(window.innerWidth&&window.innerWidth<=900)||/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||location.search.includes('touch')||location.hash.includes('touch'))enableTouch()}
+checkTouch();
+window.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'||(window.innerWidth&&window.innerWidth<=900))enableTouch()},{capture:true,passive:true});
+window.addEventListener('resize',checkTouch);
 document.addEventListener('gesturestart',e=>e.preventDefault());
 controls.bindTouch(document.querySelector('#touchControls'));
 const voice=new CoopVoice({audio:document.querySelector('#peerVoice'),micBtn:document.querySelector('#micBtn'),pttBtn:document.querySelector('#pttBtn'),volume:document.querySelector('#voiceVol'),onMessage:text=>addChat({role:'sys',text})});

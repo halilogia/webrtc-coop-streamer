@@ -224,7 +224,7 @@ async function start(){
       const origConnect=AudioNode.prototype.connect;
       AudioNode.prototype.connect=function(destination,outputIndex,inputIndex){
         if(this.context&&this.context.__coopDest&&destination===this.context.destination){
-          try{origConnect.call(this,this.context.__coopDest,outputIndex,inputIndex);}catch(e){}
+          try{return origConnect.call(this,this.context.__coopDest,outputIndex,inputIndex);}catch(e){}
         }
         return origConnect.apply(this,arguments);
       };
