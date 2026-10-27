@@ -18,7 +18,7 @@ fs.mkdirSync(local,{recursive:true});
 const random=()=>crypto.randomBytes(24).toString('hex');
 const VIEWPORT={width:1280,height:960};
 const resumed=process.env.RESUME_SESSION==='1'?JSON.parse(fs.readFileSync(path.join(local,'session.json'))):null;
-const hostToken=resumed?new URL(resumed.hostUrl).hash.slice(1):random();let guestToken=resumed?new URL(resumed.guestUrl).hash.slice(1):random(),publicUrl=resumed?new URL(resumed.guestUrl).origin:'',guest=null,lastFrame=null,browser,page,cdp,tunnel,closing=false,video,capturing=true;
+const hostToken=resumed?new URL(resumed.hostUrl).hash.slice(1):random();let guestToken=resumed?new URL(resumed.guestUrl).hash.slice(1):random(),publicUrl=resumed&&!resumed.guestUrl.includes('api.trycloudflare.com')?new URL(resumed.guestUrl).origin:'',guest=null,lastFrame=null,browser,page,cdp,tunnel,closing=false,video,capturing=true;
 if(process.env.TUNNEL_URL)publicUrl=new URL(process.env.TUNNEL_URL).origin;
 let frames=0,inputs=0,clicks=0,adsBlocked=0;const clients=new Set(),chatLog=[];
 const diagnostics=[];
@@ -261,9 +261,9 @@ async function start(){
   })().catch(()=>{});
   // Use only the distributor's visible controls. The host handles any consent choices.
   if(process.env.NO_TUNNEL!=='1'&&!process.env.TUNNEL_URL){
-    tunnel=spawn(path.join(local,'cloudflared.exe'),['tunnel','--url','http://127.0.0.1:4183','--no-autoupdate','--protocol','http2'],{windowsHide:true});
+    tunnel=spawn(path.join(local,'cloudflared.exe'),['tunnel','--url','http://127.0.0.1:4183','--no-autoupdate'],{windowsHide:true});
     const log=fs.createWriteStream(path.join(local,'tunnel.log'),{flags:'w'});
-    for(const stream of [tunnel.stdout,tunnel.stderr])stream.on('data',chunk=>{log.write(chunk);const found=chunk.toString().match(/https:\/\/[a-z0-9-]+\.trycloudflare\.com/);if(found){publicUrl=found[0];publish();console.log('Public invitation ready. See local/session.json')}});
+    for(const stream of [tunnel.stdout,tunnel.stderr])stream.on('data',chunk=>{log.write(chunk);const found=chunk.toString().match(/https:\/\/(?!api\.)[a-z0-9-]+\.trycloudflare\.com/);if(found){publicUrl=found[0];publish();console.log('Public invitation ready. See local/session.json')}});
     tunnel.on('error',e=>console.error('Tunnel:',e.message));
   }
 }
