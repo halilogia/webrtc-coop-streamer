@@ -1,69 +1,145 @@
-<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Ateş ve Su · Uzaktan Birlikte</title>
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Ateş ve Su · Uzaktan Birlikte</title>
 <style>
-*{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:#405442 #0c140f}
-::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-track{background:#0c140f}::-webkit-scrollbar-thumb{background:#405442;border-radius:4px}::-webkit-scrollbar-thumb:hover{background:#5a7360}::-webkit-scrollbar-corner{background:#0c140f}body{margin:0;background:radial-gradient(1200px 600px at 10% -10%,#16221b 0,#101714 60%);color:#eef5e7;font:16px system-ui;min-height:100dvh}
-.layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;max-width:1500px;margin:auto;padding:16px}
-.stage{min-width:0}
-header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}h1{font-size:24px;margin:0}h1 span{color:#ff975b}h1 em{color:#76d7e9;font-style:normal}h1 small{color:#a5b69c;font-size:14px;font-weight:400}
-.top-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.status{color:#c0d2b4;font-size:14px}
-.presence{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;font-size:13px;font-weight:600;border:1px solid #2d3e31;background:rgba(22,34,27,.7);backdrop-filter:blur(8px)}
-.presence i{width:9px;height:9px;border-radius:50%;background:#e8c547;box-shadow:0 0 0 0 rgba(232,197,71,.6);animation:pulse 1.6s infinite}
+*{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:#3f5544 #0b120e}
+::-webkit-scrollbar{width:7px;height:7px}::-webkit-scrollbar-track{background:#0b120e}::-webkit-scrollbar-thumb{background:#304335;border-radius:4px}::-webkit-scrollbar-thumb:hover{background:#44614c}
+body{margin:0;background:radial-gradient(1200px 800px at 50% -10%,#182a1f 0%,#0e1612 55%,#070b09 100%);color:#ecf5e6;font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;min-height:100dvh;overflow-x:hidden}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:18px;max-width:1520px;margin:auto;padding:16px}
+.stage{min-width:0;display:flex;flex-direction:column}
+.glass{background:rgba(20,32,25,.78);border:1px solid rgba(64,88,69,.45);border-radius:12px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+
+/* Header & Top Navigation */
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 12px;margin-bottom:8px}
+.brand{display:flex;align-items:center;gap:10px}
+h1{font-size:20px;margin:0;font-weight:700;letter-spacing:-.3px;display:flex;align-items:center;gap:6px}
+h1 span{color:#ff8b4d;text-shadow:0 0 16px rgba(255,139,77,.35)}h1 em{color:#62d9ed;font-style:normal;text-shadow:0 0 16px rgba(98,217,237,.35)}h1 small{color:#8ea387;font-size:12px;font-weight:500;opacity:.85}
+.top-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.role-badge{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;font-size:12px;font-weight:600;background:rgba(12,20,15,.8);border:1px solid rgba(64,88,69,.5);color:#d4e5cb}
+.role-badge.fire{border-color:rgba(255,139,77,.5);color:#ffbe99;background:rgba(255,139,77,.1)}
+.role-badge.water{border-color:rgba(98,217,237,.5);color:#b3f0fa;background:rgba(98,217,237,.1)}
+.presence{display:inline-flex;align-items:center;gap:7px;padding:5px 11px;border-radius:999px;font-size:12px;font-weight:600;border:1px solid rgba(64,88,69,.5);background:rgba(18,28,22,.85)}
+.presence i{width:8px;height:8px;border-radius:50%;background:#e8c547;box-shadow:0 0 0 0 rgba(232,197,71,.6);animation:pulse 1.6s infinite}
 .presence.on{color:#9df0b0;border-color:#2f6b43}.presence.on i{background:#3fdc72;box-shadow:0 0 0 0 rgba(63,220,114,.6)}
 .presence.wait{color:#f0dc8a;border-color:#6b5e2a}
-@keyframes pulse{70%{box-shadow:0 0 0 8px rgba(0,0,0,0)}100%{box-shadow:0 0 0 0 rgba(0,0,0,0)}}
-button{background:#d8edbc;color:#172311;border:0;border-radius:8px;padding:10px 16px;font:inherit;cursor:pointer}button:hover{filter:brightness(1.06)}
-p{color:#c0d2b4;line-height:1.5;margin:8px 0}#role{margin:10px 0 6px}#invite{word-break:break-all;color:#8de5ef}#tools{display:none}a{color:#9de5ed}small{color:#a5b69c}
-.keys{display:flex;gap:12px;justify-content:center;margin:8px 0}.keys button{min-width:70px;touch-action:none}
-.glass{background:rgba(22,34,27,.72);border:1px solid #2d3e31;border-radius:10px;backdrop-filter:blur(10px)}
-.hud{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;padding:7px 12px;margin:8px 0;font-size:12px;color:#a5b69c;font-variant-numeric:tabular-nums}
+.status{color:#a2b998;font-size:13px}
+@keyframes pulse{70%{box-shadow:0 0 0 7px rgba(0,0,0,0)}100%{box-shadow:0 0 0 0 rgba(0,0,0,0)}}
+
+/* Action Buttons */
+button{background:#d8edbc;color:#172311;border:0;border-radius:8px;padding:9px 15px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:transform .1s,filter .15s}
+button:hover{filter:brightness(1.08)}button:active{transform:scale(.97)}
+.btn-secondary{background:rgba(18,28,22,.9);color:#e2eed7;border:1px solid rgba(80,110,85,.5)}
+.btn-secondary:hover{background:rgba(30,46,36,.95);border-color:#8de5ef}
+.icon-btn{display:inline-flex;align-items:center;justify-content:center;padding:7px 11px;background:rgba(18,28,22,.85);color:#eef5e7;border:1px solid rgba(80,110,85,.5);border-radius:8px;position:relative}
+.icon-btn:hover{background:rgba(35,52,41,.95);border-color:#8de5ef;color:#fff}
+.icon-btn .badge-dot{display:none;position:absolute;top:5px;right:5px;width:7px;height:7px;border-radius:50%;background:#3fdc72;box-shadow:0 0 6px #3fdc72}
+.icon-btn .badge-dot.show{display:block}
+.mob-only{display:none}
+
+/* Telemetry & Quality Dropdowns */
+.hud{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;padding:8px 14px;margin:4px 0 8px;font-size:12px;color:#a5b69c;font-variant-numeric:tabular-nums}
 .hud b{color:#eef5e7;font-weight:600;margin-left:4px}.hud .t{margin-left:auto}.hud .t b{color:#8de5ef}
-.quality-bar{display:flex;align-items:center;justify-content:center;gap:12px;margin:8px auto;padding:6px 14px;flex-wrap:wrap}
-.quality-bar label{color:#d8edbc;font-size:14px;font-weight:500}
-.quality-bar select{background:#0c140f;color:#eef5e7;border:1px solid #405442;border-radius:6px;padding:6px 10px;font:inherit;font-size:14px;cursor:pointer}
-.quality-bar span{font-size:13px;color:#8de5ef}
-.screen-container{position:relative;margin:10px auto;display:flex;justify-content:center;align-items:center}
-.gameScreen{display:block;width:min(100%,max(280px,calc(133.333dvh - 360px)));aspect-ratio:4/3;object-fit:contain;background:#050906;border:1px solid #405442;border-radius:12px;touch-action:none;cursor:pointer}
-.fs-toggle{position:absolute;top:12px;right:16px;display:flex;align-items:center;gap:6px;background:rgba(16,23,20,.85);color:#eef5e7;border:1px solid #405442;border-radius:8px;padding:7px 12px;font-size:13px;font-weight:500;backdrop-filter:blur(6px);transition:background .15s,border-color .15s;z-index:10}
-.fs-toggle:hover{background:rgba(40,58,45,.95);border-color:#8de5ef;color:#fff}
+.quality-bar{display:flex;align-items:center;justify-content:center;gap:12px;margin:4px 0 10px;padding:8px 14px;flex-wrap:wrap}
+.quality-bar label{color:#d8edbc;font-size:13px;font-weight:600}
+.quality-bar select{background:#0c140f;color:#eef5e7;border:1px solid #405442;border-radius:6px;padding:6px 10px;font:inherit;font-size:13px;cursor:pointer}
+.quality-bar span{font-size:13px;color:#8de5ef;font-weight:500}
+#transport{margin:4px 0 8px;color:#a8bba0;font-size:13px}
+
+/* Game Canvas Container */
+.screen-container{position:relative;margin:auto;display:flex;justify-content:center;align-items:center;width:100%;max-width:1000px}
+.gameScreen{display:block;width:100%;max-width:960px;aspect-ratio:4/3;object-fit:contain;background:#050906;border:1px solid rgba(80,110,85,.5);border-radius:14px;box-shadow:0 12px 36px rgba(0,0,0,.6),0 0 0 1px rgba(64,84,66,.25);touch-action:none;cursor:pointer}
+.fs-toggle{position:absolute;top:12px;right:16px;display:flex;align-items:center;gap:6px;background:rgba(12,18,15,.88);color:#eef5e7;border:1px solid rgba(80,110,85,.6);border-radius:8px;padding:6px 11px;font-size:12px;font-weight:600;backdrop-filter:blur(8px);transition:all .15s;z-index:10}
+.fs-toggle:hover{background:rgba(30,46,36,.95);border-color:#8de5ef;color:#fff}
 svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
-.chat{display:flex;flex-direction:column;position:sticky;top:16px;height:calc(100dvh - 32px);min-height:320px;overflow:hidden}
-.chat-head{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid #2d3e31;font-weight:600;font-size:14px}
-.chat-log{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px;scrollbar-width:thin;scrollbar-color:#405442 transparent}
-.chat-log::-webkit-scrollbar{width:6px}.chat-log::-webkit-scrollbar-track{background:transparent}.chat-log::-webkit-scrollbar-thumb{background:#405442;border-radius:3px}.chat-log::-webkit-scrollbar-thumb:hover{background:#5a7360}
-.msg{max-width:88%;padding:7px 11px;border-radius:12px;font-size:14px;line-height:1.4;word-break:break-word;border:1px solid transparent}
-.msg small{display:block;font-size:11px;opacity:.75;margin-bottom:2px}
-.msg.host{align-self:flex-start;background:rgba(255,151,91,.16);border-color:rgba(255,151,91,.4);color:#ffe3d1}
-.msg.guest{align-self:flex-start;background:rgba(118,215,233,.14);border-color:rgba(118,215,233,.4);color:#d6f6fb}
-.msg.me{align-self:flex-end}
-.msg.sys{align-self:center;max-width:100%;background:none;color:#a5b69c;font-size:12px;text-align:center;padding:2px}
-.chat-form{display:flex;gap:8px;padding:10px;border-top:1px solid #2d3e31}
-.chat-form input{flex:1;min-width:0;background:#0c140f;color:#eef5e7;border:1px solid #405442;border-radius:8px;padding:9px 11px;font:inherit;font-size:14px}.chat-form input:focus{outline:none;border-color:#8de5ef}
-.chat-form button{display:flex;align-items:center;justify-content:center;padding:0 12px}
-.pad-badge{display:none}.pad-badge.show{display:inline-flex}
-.voice{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid #2d3e31}
-.voice button{display:inline-flex;align-items:center;gap:6px;padding:7px 10px;font-size:13px;background:#0c140f;color:#eef5e7;border:1px solid #405442}
-.voice button.on{border-color:#3fdc72;color:#9df0b0}.voice button.talking{background:rgba(63,220,114,.18);box-shadow:0 0 0 2px rgba(63,220,114,.35)}
+
+/* Virtual Touch D-Pad (Clean, Tactile, Ergonomic) */
+.touch-controls{display:none}
+html.touch{overscroll-behavior-y:none}
+html.touch body{touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+html.touch .chat-log,html.touch .chat-form input{-webkit-user-select:text;user-select:text}
+html.touch .touch-controls{display:block;position:fixed;left:0;right:0;bottom:0;height:0;z-index:40;pointer-events:none;touch-action:none}
+html.touch .keys{display:none}
+.tc{position:absolute;bottom:max(22px,env(safe-area-inset-bottom));width:74px;height:74px;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(18,28,22,.68);border:2px solid rgba(118,215,233,.55);color:#eef5e7;pointer-events:auto;touch-action:none;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 8px 24px rgba(0,0,0,.5);transition:transform .08s,border-color .12s,background .12s}
+.tc svg{width:36px;height:36px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.tc:active,.tc.on{background:rgba(118,215,233,.38);border-color:#76d7e9;box-shadow:0 0 20px rgba(118,215,233,.65);transform:scale(.92)}
+.tc-left{left:max(16px,env(safe-area-inset-left))}
+.tc-right{left:calc(max(16px,env(safe-area-inset-left)) + 86px)}
+.tc-jump{right:max(20px,env(safe-area-inset-right));width:92px;height:92px;border-color:rgba(255,139,77,.65);color:#ffe4d6}
+.tc-jump svg{width:42px;height:42px}
+.tc-jump:active,.tc-jump.on{background:rgba(255,139,77,.4);border-color:#ff8b4d;box-shadow:0 0 24px rgba(255,139,77,.75);transform:scale(.92)}
+
+/* Fallback Keyboard Buttons (Desktop) */
+.keys{display:flex;gap:12px;justify-content:center;margin:10px 0}
+.keys button{min-width:70px;background:rgba(22,34,27,.85);color:#d8edbc;border:1px solid #405442;border-radius:8px;padding:10px 18px;font-size:16px;touch-action:none}
+.keys button:hover{background:rgba(40,58,45,.95);border-color:#8de5ef}
+
+/* Tools Card (Invite Link, Host Controls) */
+#tools{margin:12px 0;padding:12px 16px}
+#tools p{margin:6px 0;color:#c0d2b4;line-height:1.5}
+#invite{display:block;padding:8px 12px;background:rgba(8,14,10,.85);border:1px solid rgba(80,110,85,.4);border-radius:8px;word-break:break-all;color:#8de5ef;font-family:monospace;font-size:12px;text-decoration:none;margin:6px 0}
+#invite:hover{text-decoration:underline}
+.tools-actions{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+
+/* Chat & Voice Sidebar */
+.chat{display:flex;flex-direction:column;position:sticky;top:16px;height:calc(100dvh - 32px);min-height:340px;overflow:hidden}
+.chat-head{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid rgba(64,88,69,.45);font-weight:600;font-size:14px}
+.chat-head-left{display:flex;align-items:center;gap:8px}
+.chat-close{display:none;background:none;border:none;color:#a5b69c;padding:4px;cursor:pointer}
+.chat-close:hover{color:#fff}
+.voice{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid rgba(64,88,69,.45)}
+.voice button{display:inline-flex;align-items:center;gap:6px;padding:7px 11px;font-size:13px;background:rgba(12,20,15,.9);color:#eef5e7;border:1px solid rgba(80,110,85,.5)}
+.voice button.on{border-color:#3fdc72;color:#9df0b0}
+.voice button.talking{background:rgba(63,220,114,.18);box-shadow:0 0 0 2px rgba(63,220,114,.35)}
 .voice .vol{display:flex;align-items:center;gap:8px;flex:1 1 100%;font-size:12px;color:#a5b69c}
 .voice input[type=range]{flex:1;min-width:0;accent-color:#8de5ef;background:transparent}
-.touch-controls{display:none}
-html.touch{overscroll-behavior-y:none}html.touch body{touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
-html.touch .chat-log,html.touch .chat-form input{-webkit-user-select:text;user-select:text}
-html.touch .touch-controls{display:block;position:fixed;left:0;right:0;bottom:0;height:0;z-index:20;pointer-events:none;touch-action:none}
-html.touch .keys{display:none}
-.tc{position:absolute;bottom:max(18px,env(safe-area-inset-bottom));width:76px;height:76px;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(22,34,27,.55);border:2px solid rgba(141,229,239,.5);color:#eef5e7;pointer-events:auto;touch-action:none;backdrop-filter:blur(6px)}
-.tc svg{width:36px;height:36px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
-.tc.on{background:rgba(141,229,239,.35);border-color:#8de5ef}
-.tc-left{left:max(16px,env(safe-area-inset-left))}.tc-right{left:calc(max(16px,env(safe-area-inset-left)) + 92px)}
-.tc-jump{right:max(20px,env(safe-area-inset-right));width:104px;height:104px;border-color:rgba(255,151,91,.6)}.tc-jump.on{background:rgba(255,151,91,.35);border-color:#ff975b}
+.chat-log{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+.msg{max-width:88%;padding:8px 12px;border-radius:12px;font-size:13.5px;line-height:1.45;word-break:break-word;border:1px solid transparent}
+.msg small{display:block;font-size:11px;opacity:.75;margin-bottom:2px}
+.msg.host{align-self:flex-start;background:rgba(255,139,77,.14);border-color:rgba(255,139,77,.35);color:#ffe3d1}
+.msg.guest{align-self:flex-start;background:rgba(98,217,237,.14);border-color:rgba(98,217,237,.35);color:#d6f6fb}
+.msg.me{align-self:flex-end}
+.msg.sys{align-self:center;max-width:100%;background:none;color:#8ea387;font-size:12px;text-align:center;padding:2px}
+.chat-form{display:flex;gap:8px;padding:10px;border-top:1px solid rgba(64,88,69,.45)}
+.chat-form input{flex:1;min-width:0;background:#0c140f;color:#eef5e7;border:1px solid rgba(80,110,85,.5);border-radius:8px;padding:9px 12px;font:inherit;font-size:14px}
+.chat-form input:focus{outline:none;border-color:#8de5ef}
+.chat-form button{display:flex;align-items:center;justify-content:center;padding:0 14px}
+.pad-badge{display:none}.pad-badge.show{display:inline-flex}
+
+/* Fullscreen Immersive Rules */
 :fullscreen,:-webkit-full-screen{background:#000!important;width:100vw!important;height:100vh!important;max-width:none!important;margin:0!important;padding:0!important;display:flex!important;align-items:center!important;justify-content:center!important}
 :fullscreen .gameScreen,:-webkit-full-screen .gameScreen{width:100vw!important;height:100vh!important;max-width:none!important;max-height:none!important;border:none!important;border-radius:0!important;aspect-ratio:4/3!important;object-fit:contain!important;background:#000!important}
 :fullscreen .fs-toggle,:-webkit-full-screen .fs-toggle{top:20px;right:20px;opacity:.6}
 :fullscreen .fs-toggle:hover,:-webkit-full-screen .fs-toggle:hover{opacity:1}
-@media(max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}.chat{position:static;height:360px}.gameScreen{width:100%}}
-</style><div class="layout"><main class="stage"><header><h1><span>Ateş</span> ve <em>Su</em> <small>· Forest Temple</small></h1><div class="top-right"><span class="presence on pad-badge" id="padBadge" role="status"><svg class="i" viewBox="0 0 24 24"><path d="M6 12h4M8 10v4M15 13h.01M18 11h.01"/><path d="M17.32 5H6.68a4 4 0 0 0-3.98 3.59L2 17a2 2 0 0 0 3.4 1.4L8 16h8l2.6 2.4A2 2 0 0 0 22 17l-.7-8.41A4 4 0 0 0 17.32 5z"/></svg><span id="padText"></span></span><span class="presence wait" id="presence"><i></i><span id="presenceText">Arkadaş Bekleniyor (Link Panoda)</span></span><span class="status" id="status">Bağlanıyor…</span></div></header><p id="role"></p>
-<div class="hud glass" id="hud" aria-label="Canlı telemetri"><span>RTT<b id="hudRtt">--</b></span><span>Jitter<b id="hudJitter">--</b></span><span>Kayıp<b id="hudLoss">--</b></span><span>FPS<b id="hudFps">--</b></span><span>Çözünürlük<b id="hudRes">--</b></span><span>Bitrate<b id="hudBps">--</b></span><span class="t">Aktarım<b id="hudTransport">--</b></span></div>
-<div class="quality-bar glass"><label for="qualitySelect">Çözünürlük & Kalite:</label><select id="qualitySelect"><option value="auto" selected>Otomatik (Ağ Hızına Göre)</option><option value="ultra">Ultra (1080p · 60 FPS)</option><option value="high">Yüksek (720p · 60 FPS)</option><option value="medium">Orta (540p · 60 FPS)</option><option value="low">Düşük (360p · 30 FPS)</option></select><span id="currentQualityBadge">720p (Otomatik)</span></div><p id="transport">Görüntü bağlanıyor…</p><div class="screen-container" id="screenContainer"><video id="liveVideo" class="gameScreen" autoplay muted playsinline style="display:none"></video><img class="gameScreen" id="screen" alt="Özgün oyun oturumunun canlı görüntüsü"><button id="fsBtn" class="fs-toggle" title="Tam Ekran (F)"><svg class="i" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/></svg><span id="fsLabel">Tam Ekran (F)</span></button><div class="touch-controls" id="touchControls" aria-label="Dokunmatik kontroller"><button type="button" class="tc tc-left" data-bit="1" aria-label="Sol"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><button type="button" class="tc tc-right" data-bit="2" aria-label="Sağ"><svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></button><button type="button" class="tc tc-jump" data-bit="4" aria-label="Zıpla"><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></div></div><div class="keys" id="keys"></div><div id="tools"><p>Arkadaşına bu bağlantıyı gönder:</p><a id="invite"></a><p><button id="copy">Bağlantıyı kopyala</button> <button id="reload">Oyunu yeniden yükle</button> <button id="stop">Misafiri çıkar / bağlantıyı yenile</button></p><p><small id="saveInfo">İlerleme yedeği: bekleniyor</small></p><small>Menü, seviye seçimi ve devam et için iki oyuncu da fareyle tıklayabilir. Ateş ← ↑ →, Su A / W / D ile oynar.</small></div><p id="info">Görüntü yalnızca bu oyunun ayrı tarayıcı oturumundan gelir. Tam ekran için ekrandaki butona veya F tuşuna basabilirsin. Oyun sırasında reklamlar engellenir.</p></main>
-<aside class="chat glass" aria-label="Sohbet"><div class="chat-head"><svg class="i" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Sohbet</div><div class="voice" id="voice" aria-label="Sesli sohbet"><button type="button" id="micBtn" aria-pressed="false" title="Mikrofonu aç veya kapat"><svg class="i" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/></svg><span class="label">Mikrofonu Aç</span></button><button type="button" id="pttBtn" aria-pressed="false" title="Açıkken yalnızca V tuşunu basılı tuttuğunda konuşursun"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49M7.76 16.24a6 6 0 0 1 0-8.49M19.07 4.93a10 10 0 0 1 0 14.14M4.93 19.07a10 10 0 0 1 0-14.14"/></svg>Bas-Konuş (V)</button><label class="vol" for="voiceVol"><svg class="i" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4zM15.54 8.46a5 5 0 0 1 0 7.07"/></svg>Arkadaş sesi<input type="range" id="voiceVol" min="0" max="100" step="1" value="100"></label><audio id="peerVoice" autoplay></audio></div><div class="chat-log" id="chatLog" role="log" aria-live="polite"></div><form class="chat-form" id="chatForm" autocomplete="off"><input id="chatInput" maxlength="300" placeholder="Mesaj yaz…" aria-label="Mesaj"><button type="submit" title="Gönder" aria-label="Gönder"><svg class="i" viewBox="0 0 24 24"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg></button></form></aside></div><script src="/mask.js"></script><script src="/stream.js"></script><script>
+
+/* Mobile Responsive Optimization (< 900px) */
+@media(max-width:900px){
+  body{padding-bottom:env(safe-area-inset-bottom)}
+  .layout{display:flex;flex-direction:column;padding:6px;gap:6px;max-width:100%}
+  header{padding:6px 8px;margin-bottom:4px;flex-wrap:nowrap}
+  h1{font-size:17px}
+  .mob-only{display:inline-flex}
+  .status{display:none}
+  #transport{display:none}
+  
+  /* Collapsible Stats/Quality drawer on mobile */
+  .hud.mob-collapse,.quality-bar.mob-collapse{display:none}
+  .hud.mob-collapse.show,.quality-bar.mob-collapse.show{display:flex}
+  
+  /* Game screen fits cleanly */
+  .screen-container{margin:4px auto}
+  .gameScreen{width:100%;max-height:calc(100dvh - 120px)}
+  
+  /* Slide-up Bottom Sheet for Chat on Mobile */
+  .chat{position:fixed;left:0;right:0;bottom:0;top:auto;height:72dvh;max-height:560px;z-index:60;border-radius:20px 20px 0 0;transform:translateY(105%);transition:transform .26s cubic-bezier(.16,1,.3,1);box-shadow:0 -10px 40px rgba(0,0,0,.8);border:1px solid rgba(98,217,237,.3);border-bottom:none}
+  .chat.open{transform:translateY(0)}
+  .chat-close{display:inline-flex}
+  .chat-backdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:55;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+  .chat-backdrop.open{display:block}
+}
+</style>
+<div class="chat-backdrop" id="chatBackdrop"></div>
+<div class="layout"><main class="stage"><header class="glass"><div class="brand"><h1><span>Ateş</span> ve <em>Su</em> <small>· Forest Temple</small></h1></div><div class="top-right"><span class="presence on pad-badge" id="padBadge" role="status"><svg class="i" viewBox="0 0 24 24"><path d="M6 12h4M8 10v4M15 13h.01M18 11h.01"/><path d="M17.32 5H6.68a4 4 0 0 0-3.98 3.59L2 17a2 2 0 0 0 3.4 1.4L8 16h8l2.6 2.4A2 2 0 0 0 22 17l-.7-8.41A4 4 0 0 0 17.32 5z"/></svg><span id="padText"></span></span><span class="presence wait" id="presence"><i></i><span id="presenceText">Arkadaş Bekleniyor</span></span><button type="button" class="icon-btn mob-only" id="mobStatsBtn" title="Ağ ve Çözünürlük Ayarları"><svg class="i" viewBox="0 0 24 24"><path d="M12 20v-6M6 20V10M18 20V4"/></svg></button><button type="button" class="icon-btn mob-only" id="mobChatBtn" title="Sohbet ve Ses"><svg class="i" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span class="badge-dot" id="chatUnreadDot"></span></button><span class="status" id="status">Bağlanıyor…</span></div></header><p id="role" class="role-badge"></p>
+<div class="hud glass mob-collapse" id="hud" aria-label="Canlı telemetri"><span>RTT<b id="hudRtt">--</b></span><span>Jitter<b id="hudJitter">--</b></span><span>Kayıp<b id="hudLoss">--</b></span><span>FPS<b id="hudFps">--</b></span><span>Çözünürlük<b id="hudRes">--</b></span><span>Bitrate<b id="hudBps">--</b></span><span class="t">Aktarım<b id="hudTransport">--</b></span></div>
+<div class="quality-bar glass mob-collapse" id="qualityBarWrap"><label for="qualitySelect">Çözünürlük & Kalite:</label><select id="qualitySelect"><option value="auto" selected>Otomatik (Ağ Hızına Göre)</option><option value="ultra">Ultra (1080p · 60 FPS)</option><option value="high">Yüksek (720p · 60 FPS)</option><option value="medium">Orta (540p · 60 FPS)</option><option value="low">Düşük (360p · 30 FPS)</option></select><span id="currentQualityBadge">720p (Otomatik)</span></div><p id="transport">Görüntü bağlanıyor…</p><div class="screen-container" id="screenContainer"><video id="liveVideo" class="gameScreen" autoplay muted playsinline style="display:none"></video><img class="gameScreen" id="screen" alt="Özgün oyun oturumunun canlı görüntüsü"><button id="fsBtn" class="fs-toggle" title="Tam Ekran (F)"><svg class="i" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/></svg><span id="fsLabel">Tam Ekran (F)</span></button><div class="touch-controls" id="touchControls" aria-label="Dokunmatik kontroller"><button type="button" class="tc tc-left" data-bit="1" aria-label="Sol"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><button type="button" class="tc tc-right" data-bit="2" aria-label="Sağ"><svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></button><button type="button" class="tc tc-jump" data-bit="4" aria-label="Zıpla"><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></div></div><div class="keys" id="keys"></div><div id="tools" class="glass"><p>Arkadaşına bu bağlantıyı gönder:</p><a id="invite"></a><div class="tools-actions"><button id="copy">Bağlantıyı kopyala</button> <button id="reload" class="btn-secondary">Oyunu yeniden yükle</button> <button id="stop" class="btn-secondary">Misafiri çıkar / bağlantıyı yenile</button></div><p><small id="saveInfo">İlerleme yedeği: bekleniyor</small></p><small style="color:#8ea387">Menü, seviye seçimi ve devam et için iki oyuncu da fare veya dokunarak tıklayabilir. Ateş ← ↑ →, Su A / W / D veya dokunmatik D-Pad ile oynar.</small></div><p id="info" style="display:none">Görüntü yalnızca bu oyunun ayrı tarayıcı oturumundan gelir. Tam ekran için ekrandaki butona veya F tuşuna basabilirsin.</p></main>
+<aside class="chat glass" id="chatDrawer" aria-label="Sohbet"><div class="chat-head"><div class="chat-head-left"><svg class="i" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>Sohbet & Sesli İletişim</span></div><button type="button" class="chat-close" id="chatCloseBtn" aria-label="Kapat"><svg class="i" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div><div class="voice" id="voice" aria-label="Sesli sohbet"><button type="button" id="micBtn" aria-pressed="false" title="Mikrofonu aç veya kapat"><svg class="i" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/></svg><span class="label">Mikrofonu Aç</span></button><button type="button" id="pttBtn" aria-pressed="false" title="Açıkken yalnızca V tuşunu basılı tuttuğunda konuşursun"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49M7.76 16.24a6 6 0 0 1 0-8.49M19.07 4.93a10 10 0 0 1 0 14.14M4.93 19.07a10 10 0 0 1 0-14.14"/></svg>Bas-Konuş (V)</button><label class="vol" for="voiceVol"><svg class="i" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4zM15.54 8.46a5 5 0 0 1 0 7.07"/></svg>Arkadaş sesi<input type="range" id="voiceVol" min="0" max="100" step="1" value="100"></label><audio id="peerVoice" autoplay></audio></div><div class="chat-log" id="chatLog" role="log" aria-live="polite"></div><form class="chat-form" id="chatForm" autocomplete="off"><input id="chatInput" maxlength="300" placeholder="Mesaj yaz…" aria-label="Mesaj"><button type="submit" title="Gönder" aria-label="Gönder"><svg class="i" viewBox="0 0 24 24"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg></button></form></aside></div><script src="/mask.js"></script><script src="/stream.js"></script><script>
 const token=location.hash.slice(1);let ws,role,sessionEpoch=null,lastUrl,seatRetries=0;const screen=document.querySelector('#screen'),statusEl=document.querySelector('#status');
 let inputSeq=0;// Returns true when the message went over the WebRTC data channel; reliable=true forces the WebSocket.
 function send(x,reliable){if(x.type==='inputState'||x.type==='key'||x.type==='heartbeat'){x.seq=++inputSeq;if(!reliable&&receiver.input(x))return true}if(ws?.readyState===1)ws.send(JSON.stringify(x));return false}
@@ -90,16 +166,36 @@ document.addEventListener('webkitfullscreenchange',updateFsButton);
 screen.addEventListener('dblclick',toggleFullscreen);
 document.querySelector('#liveVideo').addEventListener('dblclick',toggleFullscreen);
 
+// Mobile Drawer & Stats Toggle
+const chatDrawer=document.querySelector('#chatDrawer'),chatBackdrop=document.querySelector('#chatBackdrop'),mobChatBtn=document.querySelector('#mobChatBtn'),chatCloseBtn=document.querySelector('#chatCloseBtn');
+const mobStatsBtn=document.querySelector('#mobStatsBtn'),hudEl=document.querySelector('#hud'),qualityBarWrap=document.querySelector('#qualityBarWrap');
+function toggleChatDrawer(open){
+  const state=open!==undefined?open:!chatDrawer.classList.contains('open');
+  chatDrawer.classList.toggle('open',state);
+  chatBackdrop.classList.toggle('open',state);
+  if(state)document.querySelector('#chatUnreadDot').classList.remove('show');
+}
+mobChatBtn?.addEventListener('click',()=>toggleChatDrawer());
+chatCloseBtn?.addEventListener('click',()=>toggleChatDrawer(false));
+chatBackdrop?.addEventListener('click',()=>toggleChatDrawer(false));
+mobStatsBtn?.addEventListener('click',()=>{
+  hudEl.classList.toggle('show');
+  qualityBarWrap.classList.toggle('show');
+});
+
 function release(){controls.releaseAll()}
 function key(code,down){return controls.key(code,down)}
-function connect(){ws=new WebSocket(`${location.protocol==='https:'?'wss':'ws'}://${location.host}/play?token=${encodeURIComponent(token)}`);ws.binaryType='blob';ws.onmessage=e=>{if(e.data instanceof Blob){receiver.noteFrame(e.data.size);const next=URL.createObjectURL(e.data);screen.onload=()=>{if(lastUrl)URL.revokeObjectURL(lastUrl);lastUrl=next;send({type:'frameAck'})};screen.src=next;return}const m=JSON.parse(e.data);if(m.type==='rtcOffer')(m.restart?receiver.reoffer(m.offer):receiver.offer(m.offer,m.voiceMid)).catch(()=>receiver.fallback());if(m.type==='rtcIce')receiver.ice(m.candidate).catch(()=>{});if(m.type==='rtcFallback')receiver.fallback(false);if(m.type==='qualityChanged'){const b=document.querySelector('#currentQualityBadge');if(b)b.textContent=`${m.label.split(' ')[0]} (${m.mode==='auto'?'Otomatik':'Sabit'})`}if(m.type==='hello'){role=m.role;sessionEpoch=m.epoch;seatRetries=0;controls.setSession(role,sessionEpoch);statusEl.textContent='Bağlı';document.querySelector('#role').textContent=role==='host'?'Sen Ateşsin · ← ↑ → ile oyna. Arkadaşın Su karakterini yönetir.':'Sen Susun · A / W / D ile oyna. Ev sahibi Ateş karakterini yönetir.';document.querySelector('#tools').style.display=role==='host'?'block':'none';document.querySelector('#keys').replaceChildren();for(const [label,code]of(role==='host'?[['←','ArrowLeft'],['↑','ArrowUp'],['→','ArrowRight']]:[['A','KeyA'],['W','KeyW'],['D','KeyD']])){const b=document.createElement('button');b.textContent=label;b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);key(code,true)};b.onpointerup=b.onpointercancel=()=>key(code,false);document.querySelector('#keys').append(b)}}if(m.type==='saveStatus')document.querySelector('#saveInfo').textContent=m.keys?`İlerleme yedeği: ${m.keys} kayıt · ${new Date(m.savedAt||Date.now()).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})}`:'İlerleme yedeği: henüz kayıt yok';if(m.type==='invite'){document.querySelector('#invite').textContent=m.url;document.querySelector('#invite').href=m.url}if(m.type==='presence'){statusEl.textContent=m.guest?'İki oyuncu bağlı':'Misafir bekleniyor';setFriend(role==='host'?m.guest:m.host)}if(m.type==='chatHistory'){chatLog.replaceChildren();friendOnline=null;for(const c of m.messages)addChat(c)}if(m.type==='chat')addChat(m);if(m.type==='pong')receiver.notePong(performance.now()-m.at);if(m.type==='error')statusEl.textContent=m.message};ws.onclose=e=>{receiver.fallback(false);release();controls.setSession(null,null);friendOnline=null;setFriend(false,true);const seatBusy=e.code===4001&&/Seat occupied|Host connected/.test(e.reason)&&seatRetries<10;statusEl.textContent=seatBusy?'Eski bağlantı kapanıyor, yeniden deneniyor…':e.code===4001?'Bağlantı geçersiz veya başka oyuncu bağlı':'Bağlantı kesildi';if(seatBusy){seatRetries++;setTimeout(connect,2000)}else if(e.code!==4001)setTimeout(connect,1500)}}
+function connect(){ws=new WebSocket(`${location.protocol==='https:'?'wss':'ws'}://${location.host}/play?token=${encodeURIComponent(token)}`);ws.binaryType='blob';ws.onmessage=e=>{if(e.data instanceof Blob){receiver.noteFrame(e.data.size);const next=URL.createObjectURL(e.data);screen.onload=()=>{if(lastUrl)URL.revokeObjectURL(lastUrl);lastUrl=next;send({type:'frameAck'})};screen.src=next;return}const m=JSON.parse(e.data);if(m.type==='rtcOffer')(m.restart?receiver.reoffer(m.offer):receiver.offer(m.offer,m.voiceMid)).catch(()=>receiver.fallback());if(m.type==='rtcIce')receiver.ice(m.candidate).catch(()=>{});if(m.type==='rtcFallback')receiver.fallback(false);if(m.type==='qualityChanged'){const b=document.querySelector('#currentQualityBadge');if(b)b.textContent=`${m.label.split(' ')[0]} (${m.mode==='auto'?'Otomatik':'Sabit'})`}if(m.type==='hello'){role=m.role;sessionEpoch=m.epoch;seatRetries=0;controls.setSession(role,sessionEpoch);statusEl.textContent='Bağlı';const roleEl=document.querySelector('#role');roleEl.className='role-badge '+(role==='host'?'fire':'water');roleEl.textContent=role==='host'?'Sen Ateşsin · ← ↑ → ile oyna. Arkadaşın Su karakterini yönetir.':'Sen Susun · A / W / D ile oyna. Ev sahibi Ateş karakterini yönetir.';document.querySelector('#tools').style.display=role==='host'?'block':'none';document.querySelector('#keys').replaceChildren();for(const [label,code]of(role==='host'?[['←','ArrowLeft'],['↑','ArrowUp'],['→','ArrowRight']]:[['A','KeyA'],['W','KeyW'],['D','KeyD']])){const b=document.createElement('button');b.textContent=label;b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);key(code,true)};b.onpointerup=b.onpointercancel=()=>key(code,false);document.querySelector('#keys').append(b)}}if(m.type==='saveStatus')document.querySelector('#saveInfo').textContent=m.keys?`İlerleme yedeği: ${m.keys} kayıt · ${new Date(m.savedAt||Date.now()).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})}`:'İlerleme yedeği: henüz kayıt yok';if(m.type==='invite'){document.querySelector('#invite').textContent=m.url;document.querySelector('#invite').href=m.url}if(m.type==='presence'){statusEl.textContent=m.guest?'İki oyuncu bağlı':'Misafir bekleniyor';setFriend(role==='host'?m.guest:m.host)}if(m.type==='chatHistory'){chatLog.replaceChildren();friendOnline=null;for(const c of m.messages)addChat(c)}if(m.type==='chat')addChat(m);if(m.type==='pong')receiver.notePong(performance.now()-m.at);if(m.type==='error')statusEl.textContent=m.message};ws.onclose=e=>{receiver.fallback(false);release();controls.setSession(null,null);friendOnline=null;setFriend(false,true);const seatBusy=e.code===4001&&/Seat occupied|Host connected/.test(e.reason)&&seatRetries<10;statusEl.textContent=seatBusy?'Eski bağlantı kapanıyor, yeniden deneniyor…':e.code===4001?'Bağlantı geçersiz veya başka oyuncu bağlı':'Bağlantı kesildi';if(seatBusy){seatRetries++;setTimeout(connect,2000)}else if(e.code!==4001)setTimeout(connect,1500)}}
 document.addEventListener('keydown',e=>{
   if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
   if((e.key==='f'||e.key==='F')&&!e.repeat&&document.activeElement?.tagName!=='INPUT'){toggleFullscreen();e.preventDefault();return;}
   if(key(e.code,true))e.preventDefault();
 });
 document.addEventListener('keyup',e=>{if(e.target.tagName==='INPUT')return;if(key(e.code,false))e.preventDefault()});window.addEventListener('blur',release);document.addEventListener('visibilitychange',()=>{if(document.hidden)release()});
-function clickGame(e){if(role){const r=e.currentTarget.getBoundingClientRect();send({type:'click',x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height})}};screen.onclick=clickGame;document.querySelector('#liveVideo').onclick=clickGame;document.querySelector('#copy').onclick=()=>navigator.clipboard.writeText(document.querySelector('#invite').href);document.querySelector('#stop').onclick=()=>send({type:'rotate'});document.querySelector('#reload').onclick=()=>{receiver.fallback();send({type:'reload'})};setInterval(()=>{if(ws?.readyState===1&&!receiver.pc)send({type:'rtcStart'})},2000);connect();
+function clickGame(e){if(role){const r=e.currentTarget.getBoundingClientRect();send({type:'click',x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height})}};screen.onclick=clickGame;document.querySelector('#liveVideo').onclick=clickGame;
+const copyBtn=document.querySelector('#copy');
+copyBtn.onclick=()=>{navigator.clipboard.writeText(document.querySelector('#invite').href);const old=copyBtn.textContent;copyBtn.textContent='Kopyalandı!';setTimeout(()=>copyBtn.textContent=old,2000)};
+document.querySelector('#stop').onclick=()=>send({type:'rotate'});document.querySelector('#reload').onclick=()=>{receiver.fallback();send({type:'reload'})};setInterval(()=>{if(ws?.readyState===1&&!receiver.pc)send({type:'rtcStart'})},2000);connect();
 const hud={rtt:'#hudRtt',jitter:'#hudJitter',loss:'#hudLoss',fps:'#hudFps',res:'#hudRes',bps:'#hudBps',transport:'#hudTransport'};
 for(const k in hud)hud[k]=document.querySelector(hud[k]);
 receiver.onTelemetry=t=>{
@@ -129,6 +225,9 @@ function addChat(m){
   const stick=chatLog.scrollHeight-chatLog.scrollTop-chatLog.clientHeight<60;
   chatLog.append(el);while(chatLog.children.length>200)chatLog.firstChild.remove();
   if(stick||m.role===role)chatLog.scrollTop=chatLog.scrollHeight;
+  if(m.role!=='sys'&&m.role!==role&&!chatDrawer.classList.contains('open')){
+    document.querySelector('#chatUnreadDot')?.classList.add('show');
+  }
 }
 function setFriend(online,silent){
   const name=role==='host'?'Su':'Ateş',badge=document.querySelector('#presence');
