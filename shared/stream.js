@@ -52,6 +52,19 @@ class CoopVideo {
 
     this.initAudioKeepalive();
     this.statsTimer = setInterval(() => this.updateStats(), 1000);
+
+    const wakeUp = () => {
+      if (this.video && this.video.srcObject) {
+        this.video.play().catch(() => {});
+      }
+      if (!this.ready && Date.now() - (this.lastWakeAttempt || 0) > 2000) {
+        this.lastWakeAttempt = Date.now();
+        console.log('[StreamReceiver] Window focused/visible, recovering WebRTC stream...');
+        this.send({ type: 'rtcStart' });
+      }
+    };
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) wakeUp(); });
+    window.addEventListener('focus', wakeUp);
   }
 
   initAudioKeepalive() {
@@ -174,12 +187,12 @@ class CoopVideo {
     const delay = CoopMask.restartDelay(this.restarts, state);
     if (delay === null) { this.fallback(); return; }
     this.reconnecting = true;
-    this.reconnectTimer = setTimeout(() => {
+    this.reconnectTimer = /** @type {any} */ (setTimeout(() => {
       if (this.pc !== pc) return;
       if (pc.connectionState === 'connected') { this.reconnecting = false; this.restarts = 0; return; }
       this.restartIce();
       this.scheduleRestart(pc, 'disconnected');
-    }, delay);
+    }, delay));
   }
 
   // Asks the host page for an ICE-restart offer; the answer goes out from reoffer().

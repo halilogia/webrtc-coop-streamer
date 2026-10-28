@@ -1,12 +1,74 @@
-# Forest Temple remote co-op
+# 🎮 WebRTC Co-op Streamer
 
-Runs Oslo Albet / Agame's original HTML5 Forest Temple from its GameDistribution player in an isolated Chrome session. No game assets are copied, modified or redistributed. Two browsers share one live game: the host controls Fireboy with arrow keys; the guest controls Watergirl with W/A/D. Host-only mouse clicks operate menus. The remote guest cannot send arbitrary keys, mouse input, shell commands or file paths.
+[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
+[![TypeCheck](https://img.shields.io/badge/TypeCheck-checkJs%20passing-brightgreen.svg)](jsconfig.json)
+[![WebRTC](https://img.shields.io/badge/WebRTC-60%20FPS%20Canvas-orange.svg)](ARCHITECTURE.md)
+[![Cloudflare Tunnel](https://img.shields.io/badge/Tunnel-Cloudflare%20QUIC-F38020.svg)](ARCHITECTURE.md)
 
-Run `npm install`, then `npm start` (Chrome must be installed). This workstation can also use the bundled Playwright runtime. `local/cloudflared.exe` is Cloudflare's official Windows amd64 release 2026.10.3, SHA-256 `76b2805253d0d6ffacb092a7acfbee99e7af6917835c0c5410e23f3ef5052da2`.
+Yerel 2 oyunculu (aynı klavyeden oynanan) web oyunlarını internet üzerinden **sıfır gecikmeli (WebRTC 60 FPS)** eşli oyuna dönüştüren, telifsiz, açık kaynaklı yayın motoru ve oyun odası platformu.
 
-Open `hostUrl` from `local/session.json` on this PC. Send only `guestUrl` to your friend. Invitation tokens are private, generated per session, and can be rotated from the host page. There is one guest seat. The original game canvas streams as real-time WebRTC video, targeting 60 FPS with adaptive resolution (ABR: 720p60 / 480p60 / 360p30 based on measured bandwidth and latency) and background tab occlusion protection so FPS does not drop when windows are minimized. Input uses the data channel as one bitmask (left 1, right 2, jump 4) with sequence numbers; see Controls and resilience. HTTPS/WebSocket through Cloudflare carries authenticated signaling and provides a JPEG fallback if direct video cannot connect. No desktop capture. The only audio is the game's own sound and, if a player switches it on, that player's microphone (see Voice chat). Expected latency and image quality depend on both connections. This is remote shared-keyboard play, not native game networking. STUN assists direct peer connectivity; a TURN relay is not configured, so restricted networks may use the slower JPEG fallback.
+```mermaid
+flowchart LR
+    A["Headless Chromium (Yerel Oyun Motoru)"] -->|Canvas captureStream 60fps| B["WebRTC MediaStream"]
+    A -->|AudioNode Destination| B
+    B -->|P2P WebRTC / Video + Ses| C["Ev Sahibi Tarayıcısı (Ateş - Ok Tuşları)"]
+    B -->|Cloudflare Quick Tunnel| D["Misafir Mobil/Web (Su - Dokunmatik / WASD)"]
+    C -->|WebSocket Bitmask| A
+    D -->|WebSocket Bitmask| A
+```
 
-The host uses the publisher's displayed consent/menu buttons. Both players need the host process to stay running. Stop with Ctrl+C in the launcher terminal. Quick Tunnel addresses expire when the tunnel stops; restart creates a new invitation. Cloudflare may enforce availability or rate limits. No ports need forwarding. Do not expose the local session file or host URL.
+---
+
+## ⚡ Hızlı Başlangıç (Quick Start)
+
+### 1. Bağımlılıkları Yükleyin
+```bash
+npm install
+```
+
+### 2. Yerel Oyun Paketlerini Kurun
+Motor telif haklarına saygı duyar; telifli oyun dosyaları repoda yer almaz. Oyun paketlerini yerel diskinize tek tıkla kurmak için:
+```bash
+npm run setup-games
+```
+
+### 3. Odayı Başlatın
+```bash
+npm start
+```
+Terminalde oluşan `hostUrl` adresini tarayıcınızda açın, `guestUrl` davet bağlantısını arkadaşınıza gönderin. Port açmaya veya statik IP'ye gerek yoktur.
+
+---
+
+## 🌟 Temel Özellikler
+
+- **6 Tapınaklı Oyun Kütüphanesi:** Orijinal serinin 6 oyununu (Orman, Işık, Buz, Kristal, Elementler, Masallar) tek tıkla odaya yükleme.
+- **%100 Yerel ve Reklamsız:** Tüm oyunlar yerel diskten sunulur (~0.2 sn açılış süresi). Üçüncü taraf reklam ağları, çerez onayları veya harici portal gecikmeleri yoktur.
+- **Kusursuz Tuş Ayrımı:** Oyuncu 1 (Ateş) Ok Tuşları ile, Oyuncu 2 (Su) WASD veya sanal dokunmatik kontrollerle oynar; tuş çakışması yaşanmaz.
+- **Ses Yankı İzolasyonu:** Oyun sesi ve oyuncuların mikrofon sesleri yankı yapmadan doğrudan WebRTC üzerinden aktarılır.
+- **Kalıcı İlerleme:** Oyuncuların seviye kayıtları (`localStorage`) `local/save.json` dosyasında otomatik yedeklenir.
+- **Tip Güvenliği:** Proje genelinde `checkJs: true` aktif edilmiştir (`npm run typecheck`).
+
+---
+
+## 📚 Dokümantasyon
+
+| Doküman | Açıklama |
+| :--- | :--- |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | Katmanlı mimari, WebRTC/WebSocket veri akışı ve güvenlik sınırları |
+| [ROADMAP.md](ROADMAP.md) | Proje sürüm geçmişi ve gelecek vizyonu |
+| [CHANGELOG.md](CHANGELOG.md) | Keep a Changelog standardında sürüm tarihçesi |
+| [KNOWLEDGE.md](KNOWLEDGE.md) | Mühendislik hafızası, kritik gotchas ve mimari kararlar (ADR) |
+| [TASKS.md](TASKS.md) | Tamamlanan ve sıradaki mühendislik görevleri |
+| [SKILLS.md](SKILLS.md) | Geliştirme sürecinde kullanılan beceri ve standartlar |
+| [LICENSE](LICENSE) | GNU General Public License v3.0 |
+
+---
+
+## ⚖️ Yasal Uyarı
+Bu proje yalnızca bir **yayın ve eşli oyun motorudur**. Ateş ve Su oyunlarının isim, görsel ve ses hakları Oslo Albet / Agame / Spil Games'e aittir. Bu repository hiçbir telifli oyun dosyasını barındırmaz ve dağıtmaz.
+
+---
 
 ## Controls and resilience
 

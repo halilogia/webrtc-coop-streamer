@@ -1,3 +1,5 @@
+process.on('uncaughtException', err => console.error('Session uncaught:', err.message));
+process.on('unhandledRejection', reason => console.error('Session unhandled rejection:', reason));
 const http=require('node:http');
 const fs=require('node:fs');
 const path=require('node:path');
@@ -17,24 +19,51 @@ const root=path.resolve(__dirname,'../..'),local=path.join(root,'local');
 fs.mkdirSync(local,{recursive:true});
 const random=()=>crypto.randomBytes(24).toString('hex');
 const VIEWPORT={width:1280,height:960};
-const resumed=process.env.RESUME_SESSION==='1'?JSON.parse(fs.readFileSync(path.join(local,'session.json'))):null;
+const resumed=process.env.RESUME_SESSION==='1'?JSON.parse(fs.readFileSync(path.join(local,'session.json'),'utf8')):null;
 const hostToken=resumed?new URL(resumed.hostUrl).hash.slice(1):random();let guestToken=resumed?new URL(resumed.guestUrl).hash.slice(1):random(),publicUrl=resumed&&!resumed.guestUrl.includes('api.trycloudflare.com')?new URL(resumed.guestUrl).origin:'',guest=null,lastFrame=null,browser,page,cdp,tunnel,closing=false,video,capturing=true;
 if(process.env.TUNNEL_URL)publicUrl=new URL(process.env.TUNNEL_URL).origin;
 let frames=0,inputs=0,clicks=0,adsBlocked=0;const clients=new Set(),chatLog=[];
 const diagnostics=[];
 // Save-state mirror: the persistent Chrome profile keeps the game's localStorage; local/save.json is a readable backup of it.
 const savePath=path.join(local,'save.json');
+const localGamePath=path.join(local,'game','game.html');
+const localGamesDir=path.join(local,'games');
+const GAMES = [
+  { id: 'forest', name: '1. Orman Tapınağı', subtitle: 'Forest Temple (Klasik)', url: fs.existsSync(path.join(localGamesDir,'forest','game.html')) ? 'http://127.0.0.1:4183/games/forest/game.html' : 'http://127.0.0.1:4183/game/game.html' },
+  { id: 'light', name: '2. Işık Tapınağı', subtitle: 'Light Temple (Aynalar & Işınlar)', url: 'http://127.0.0.1:4183/games/light/index.html' },
+  { id: 'ice', name: '3. Buz Tapınağı', subtitle: 'Ice Temple (Buz Mekaniği)', url: 'http://127.0.0.1:4183/games/ice/index.html' },
+  { id: 'crystal', name: '4. Kristal Tapınağı', subtitle: 'Crystal Temple (Portallar)', url: 'http://127.0.0.1:4183/games/crystal/index.html' },
+  { id: 'elements', name: '5. Elementler', subtitle: 'Elements (Dev Dünya)', url: 'http://127.0.0.1:4183/games/elements/index.html' },
+  { id: 'fairytales', name: '6. Peri Masalları', subtitle: 'Fairy Tales (Uçan Periler)', url: 'http://127.0.0.1:4183/games/fairytales/index.html' }
+];
+let currentGameId = 'forest';
+
+async function loadGame(gameId) {
+  const g = GAMES.find(x => x.id === gameId);
+  if (!g || !page) return;
+  currentGameId = g.id;
+  for (const client of clients) {
+    release(client);
+    send(client, { type: 'gameChanged', gameId: g.id, gameName: g.name, gameSubtitle: g.subtitle });
+  }
+  await page.goto(g.url, { waitUntil: 'domcontentloaded', timeout: 30000 });
+  publish();
+}
 function loadSave(){for(const file of [savePath,savePath+'.bak']){try{const entries=parseSave(fs.readFileSync(file,'utf8'));if(entries)return entries}catch{}}return null}
 let lastSave=loadSave(),savedAt='',saving=false;
 function flushFrame(ws){
   if(ws.readyState===1&&!ws.videoReady&&!ws.awaitingFrame){
     if(lastFrame&&ws.frameNumber!==frames&&ws.bufferedAmount<150000){
       ws.awaitingFrame=true;ws.frameNumber=frames;ws.send(lastFrame,{binary:true});
+      clearTimeout(ws.frameAckTimer);
+      ws.frameAckTimer=setTimeout(()=>{ws.awaitingFrame=false;},1500);
     }else if(!lastFrame&&page){
       page.screenshot({type:'jpeg',quality:50}).then(buf=>{
         lastFrame=buf;frames++;
         if(ws.readyState===1&&!ws.awaitingFrame){
           ws.awaitingFrame=true;ws.frameNumber=frames;ws.send(buf,{binary:true});
+          clearTimeout(ws.frameAckTimer);
+          ws.frameAckTimer=setTimeout(()=>{ws.awaitingFrame=false;},1500);
         }
       }).catch(()=>{});
     }
@@ -88,12 +117,22 @@ async function syncSave(){
     fs.renameSync(tmp,savePath);
     lastSave=entries;savedAt=new Date().toISOString();
     for(const ws of clients)if(ws.role==='host')send(ws,saveStatus());
-  }catch(e){console.error('Save sync:',e.message)}
+  }catch(e){console.error('Save sync:',/** @type {any} */ (e).message)}
   finally{saving=false}
 }
 const server=http.createServer((req,res)=>{
   const u=new URL(req.url,'http://localhost');
   res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');
+  if(u.pathname==='/diagnostic.jpg'){
+    if(page){
+      page.screenshot({type:'jpeg',quality:60}).then(buf=>{
+        res.setHeader('Content-Type','image/jpeg');
+        res.end(buf);
+      }).catch(e=>{res.writeHead(500);res.end(e.message);});
+      return;
+    }
+    res.writeHead(404);res.end();return;
+  }
   if(u.pathname==='/health'){res.setHeader('Content-Type','application/json');res.end(JSON.stringify({ready:!!cdp,frames,inputs,clicks,adsBlocked,guest:!!guest,pressed:[...clients].reduce((n,c)=>n+resolveBitmask(c.role,c.currentMask).length+c.held.size,0),save:{keys:Object.keys(lastSave||{}).length,savedAt:savedAt||null}}));return}
   if(u.pathname==='/mask.js'){res.setHeader('Content-Type','text/javascript; charset=utf-8');res.end(fs.readFileSync(path.join(root,'core/mask.cjs')));return}
   if(u.pathname==='/save.json'){if(!matches(u.searchParams.get('token'),hostToken)){res.writeHead(403);res.end();return}res.setHeader('Content-Type','application/json');res.end(fs.existsSync(savePath)?fs.readFileSync(savePath):'{}');return}
@@ -103,6 +142,35 @@ const server=http.createServer((req,res)=>{
     const icoPath=path.join(local,'game/icon-60x60.png');
     if(fs.existsSync(icoPath)){res.setHeader('Content-Type','image/png');res.end(fs.readFileSync(icoPath));return}
     res.writeHead(204);res.end();return;
+  }
+  if(u.pathname.startsWith('/games/')){
+    const rel=decodeURIComponent(u.pathname.slice('/games/'.length));
+    let filePath=path.join(local,'games',rel.split('?')[0]);
+    if(fs.existsSync(filePath)&&fs.statSync(filePath).isDirectory()){
+      filePath=path.join(filePath,'index.html');
+    }
+    if(!fs.existsSync(filePath)||!fs.statSync(filePath).isFile()){
+      const parts=rel.split('/');
+      const gameFolder=path.join(local,'games',parts[0]);
+      const base=path.basename(filePath);
+      const candidates=[
+        path.join(gameFolder,base),
+        path.join(gameFolder,'assets',base),
+        path.join(gameFolder,'assets/images',base),
+        path.join(gameFolder,'data',base),
+        path.join(gameFolder,'js',base)
+      ];
+      for(const c of candidates){if(fs.existsSync(c)&&fs.statSync(c).isFile()){filePath=c;break;}}
+    }
+    if(fs.existsSync(filePath)&&fs.statSync(filePath).isFile()){
+      const ext=path.extname(filePath).toLowerCase();
+      const mimeTypes={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.json':'application/json','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.svg':'image/svg+xml','.mp3':'audio/mpeg','.ogg':'audio/ogg','.wav':'audio/wav','.m4a':'audio/mp4','.aac':'audio/aac','.css':'text/css; charset=utf-8','.woff':'font/woff','.woff2':'font/woff2'};
+      res.setHeader('Content-Type',mimeTypes[ext]||'application/octet-stream');
+      res.end(fs.readFileSync(filePath));
+      return;
+    }
+    if(u.pathname.includes('.json')){res.setHeader('Content-Type','application/json');res.end('{}');return}
+    res.writeHead(404);res.end();return;
   }
   if(u.pathname.startsWith('/game/')){
     const rel=decodeURIComponent(u.pathname.slice('/game/'.length))||'game.html';
@@ -138,10 +206,15 @@ server.on('upgrade',(req,socket,head)=>{
   wss.handleUpgrade(req,socket,head,ws=>{ws.role=role;wss.emit('connection',ws)});
 });
 wss.on('connection',ws=>{
-  if(ws.role==='guest'&&guest){ws.close(4001,'Seat occupied');return}
-  if(ws.role==='host'&&[...clients].some(c=>c.role==='host')){ws.close(4001,'Host connected');return}
+  if(ws.role==='host'){
+    const oldHost=[...clients].find(c=>c.role==='host'&&c!==ws);
+    if(oldHost){console.log('Reconnecting host session...');release(oldHost);clients.delete(oldHost);oldHost.close(4001,'Replaced by new host');}
+  }
+  if(ws.role==='guest'&&guest&&guest!==ws){
+    console.log('Reconnecting guest session...');release(guest);clients.delete(guest);guest.close(4001,'Replaced by new guest');guest=null;
+  }
   ws.held=new Set();ws.isAlive=true;ws.on('pong',()=>{ws.isAlive=true});ws.lastBeat=Date.now();ws.epoch=crypto.randomUUID();ws.currentMask=0;clients.add(ws);if(ws.role==='guest')guest=ws;
-  send(ws,{type:'hello',role:ws.role,epoch:ws.epoch});send(ws,{type:'chatHistory',messages:chatLog});if(ws.role==='host'){send(ws,{type:'invite',url:invite()});send(ws,saveStatus())}presence();flushFrame(ws);
+  send(ws,{type:'hello',role:ws.role,epoch:ws.epoch,currentGame:currentGameId,games:GAMES.map(g=>({id:g.id,name:g.name,subtitle:g.subtitle}))});send(ws,{type:'chatHistory',messages:chatLog});if(ws.role==='host'){send(ws,{type:'invite',url:invite()});send(ws,saveStatus())}presence();flushFrame(ws);
   let messages=0,windowStart=Date.now();
   ws.consume=raw=>{
     if(Date.now()-windowStart>1000){messages=0;windowStart=Date.now()}if(++messages>80){release(ws);ws.close(4008,'Rate limit');return}
@@ -185,6 +258,7 @@ wss.on('connection',ws=>{
     if((m.type==='key'||m.type==='heartbeat')&&m.seq!==undefined){if(!Number.isSafeInteger(m.seq)||m.seq<0||m.seq<=(ws.lastSeq??-1))return;ws.lastSeq=m.seq}
     if(m.type==='frameAck'){ws.awaitingFrame=false;flushFrame(ws);return}
     if(m.type==='inspect'&&ws.role==='host')enqueue(async()=>send(ws,{type:'inspection',data:{frames:page.frames().map(f=>new URL(f.url()||'about:blank').pathname),visible:await page.locator('body').innerText(),errors:diagnostics.slice(-10),video:await Promise.all([...clients].map(async client=>({role:client.role,stats:await video.inspect(client),voice:await video.inspectVoice(client)})))}}));
+    if(m.type==='switchGame'&&ws.role==='host'&&typeof m.gameId==='string'){enqueue(()=>loadGame(m.gameId));return;}
     if(m.type==='reload'&&ws.role==='host')enqueue(async()=>{for(const client of clients)release(client);await page.reload({waitUntil:'domcontentloaded'})});
     if(m.type==='heartbeat'){ws.lastBeat=Date.now();if(Array.isArray(m.held)){for(const code of [...ws.held])if(!m.held.includes(code)){ws.held.delete(code);enqueue(()=>page.keyboard.up(allowedKey(ws.role,code)))}for(const code of m.held.slice(0,3)){const key=allowedKey(ws.role,code);if(key&&!ws.held.has(code)){ws.held.add(code);enqueue(()=>page.keyboard.down(key))}}}return}
     if(m.type==='key'){
@@ -222,11 +296,11 @@ async function start(){
         }
       };
       const origConnect=AudioNode.prototype.connect;
-      AudioNode.prototype.connect=function(destination,outputIndex,inputIndex){
+      /** @type {any} */ (AudioNode.prototype).connect=function(destination,outputIndex,inputIndex){
         if(this.context&&this.context.__coopDest&&destination===this.context.destination){
-          try{return origConnect.call(this,this.context.__coopDest,outputIndex,inputIndex);}catch(e){}
+          try{return /** @type {any} */ (origConnect).call(this,this.context.__coopDest,outputIndex,inputIndex);}catch(e){}
         }
-        return origConnect.apply(this,arguments);
+        return /** @type {any} */ (origConnect).apply(this,arguments);
       };
     }
   });
@@ -243,29 +317,28 @@ async function start(){
   await cdp.send('Page.startScreencast',{format:'jpeg',quality:45,maxWidth:VIEWPORT.width,maxHeight:VIEWPORT.height,everyNthFrame:3});
   castKey=VIEWPORT.width+'x'+VIEWPORT.height;
   setInterval(applyScreencast,500).unref();
-  await new Promise(resolve=>server.listen(4183,'127.0.0.1',resolve));
+  await new Promise(resolve=>server.listen(4183,'127.0.0.1',()=>resolve(null)));
   publish();console.log('Local host ready. Session details: local/session.json');
-  const localGamePath=path.join(local,'game','game.html');
-  const isLocal=fs.existsSync(localGamePath);
-  const gameUrl=isLocal?'http://127.0.0.1:4183/game/game.html':'https://html5.gamedistribution.com/a55c9cc9c21e4fc683c8c6857f3d0c75/';
-  await page.goto(gameUrl,{waitUntil:'domcontentloaded',timeout:60000});
-  publish();
-  if(!isLocal)(async()=>{
-    for(let i=0;i<20;i++){
-      try{
-        const btn=page.locator('button, a, div, span').filter({hasText:/^Play Now$/i}).first();
-        if(await btn.isVisible().catch(()=>false)){await btn.click({force:true});break;}
-      }catch(e){}
-      await new Promise(r=>setTimeout(r,500));
-    }
-  })().catch(()=>{});
+  await loadGame('forest');
   // Use only the distributor's visible controls. The host handles any consent choices.
-  if(process.env.NO_TUNNEL!=='1'&&!process.env.TUNNEL_URL){
+  function startTunnel() {
+    if(closing||process.env.NO_TUNNEL==='1'||process.env.TUNNEL_URL)return;
     tunnel=spawn(path.join(local,'cloudflared.exe'),['tunnel','--url','http://127.0.0.1:4183','--no-autoupdate'],{windowsHide:true});
-    const log=fs.createWriteStream(path.join(local,'tunnel.log'),{flags:'w'});
-    for(const stream of [tunnel.stdout,tunnel.stderr])stream.on('data',chunk=>{log.write(chunk);const found=chunk.toString().match(/https:\/\/(?!api\.)[a-z0-9-]+\.trycloudflare\.com/);if(found){publicUrl=found[0];publish();console.log('Public invitation ready. See local/session.json')}});
+    const log=fs.createWriteStream(path.join(local,'tunnel.log'),{flags:'a'});
+    for(const stream of [tunnel.stdout,tunnel.stderr])stream.on('data',chunk=>{
+      log.write(chunk);
+      const found=chunk.toString().match(/https:\/\/(?!api\.)[a-z0-9-]+\.trycloudflare\.com/);
+      if(found){publicUrl=found[0];publish();console.log('Public invitation ready. See local/session.json')}
+    });
     tunnel.on('error',e=>console.error('Tunnel:',e.message));
+    tunnel.on('exit',code=>{
+      if(!closing&&!publicUrl){
+        console.log('Tunnel exited, retrying in 2s...');
+        setTimeout(startTunnel,2000);
+      }
+    });
   }
+  startTunnel();
 }
 async function stop(){if(closing)return;closing=true;clearInterval(watchdog);clearInterval(keepalive);clearInterval(saver);await syncSave().catch(()=>{});for(const ws of clients){release(ws);ws.close()}tunnel?.kill();await browser?.close();server.close();process.exit(0)}
 process.on('SIGINT',stop);process.on('SIGTERM',stop);

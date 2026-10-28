@@ -1,241 +1,1149 @@
-<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Ateş ve Su · Uzaktan Birlikte</title>
-<style>
-*{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:#3f5544 #0b120e}
-::-webkit-scrollbar{width:7px;height:7px}::-webkit-scrollbar-track{background:#0b120e}::-webkit-scrollbar-thumb{background:#304335;border-radius:4px}::-webkit-scrollbar-thumb:hover{background:#44614c}
-body{margin:0;background:radial-gradient(1200px 800px at 50% -10%,#182a1f 0%,#0e1612 55%,#070b09 100%);color:#ecf5e6;font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;min-height:100dvh;overflow-x:hidden}
-.layout{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:18px;max-width:1520px;margin:auto;padding:16px}
-.stage{min-width:0;display:flex;flex-direction:column}
-.glass{background:rgba(20,32,25,.78);border:1px solid rgba(64,88,69,.45);border-radius:12px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <title>Ateş ve Su · Tapınak Kütüphanesi & Co-op</title>
+  <style>
+    * { box-sizing: border-box; scrollbar-width: thin; scrollbar-color: #3f5544 #0b120e; }
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #0b120e; }
+    ::-webkit-scrollbar-thumb { background: #304335; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #44614c; }
+    
+    body {
+      margin: 0;
+      background: radial-gradient(1200px 800px at 50% -10%, #182a1f 0%, #0e1612 55%, #070b09 100%);
+      color: #ecf5e6;
+      font: 15px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      min-height: 100dvh;
+      overflow-x: hidden;
+    }
 
-/* Header & Top Navigation */
-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 12px;margin-bottom:8px}
-.brand{display:flex;align-items:center;gap:10px}
-h1{font-size:20px;margin:0;font-weight:700;letter-spacing:-.3px;display:flex;align-items:center;gap:6px}
-h1 span{color:#ff8b4d;text-shadow:0 0 16px rgba(255,139,77,.35)}h1 em{color:#62d9ed;font-style:normal;text-shadow:0 0 16px rgba(98,217,237,.35)}h1 small{color:#8ea387;font-size:12px;font-weight:500;opacity:.85}
-.top-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.role-badge{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;font-size:12px;font-weight:600;background:rgba(12,20,15,.8);border:1px solid rgba(64,88,69,.5);color:#d4e5cb}
-.role-badge.fire{border-color:rgba(255,139,77,.5);color:#ffbe99;background:rgba(255,139,77,.1)}
-.role-badge.water{border-color:rgba(98,217,237,.5);color:#b3f0fa;background:rgba(98,217,237,.1)}
-.presence{display:inline-flex;align-items:center;gap:7px;padding:5px 11px;border-radius:999px;font-size:12px;font-weight:600;border:1px solid rgba(64,88,69,.5);background:rgba(18,28,22,.85)}
-.presence i{width:8px;height:8px;border-radius:50%;background:#e8c547;box-shadow:0 0 0 0 rgba(232,197,71,.6);animation:pulse 1.6s infinite}
-.presence.on{color:#9df0b0;border-color:#2f6b43}.presence.on i{background:#3fdc72;box-shadow:0 0 0 0 rgba(63,220,114,.6)}
-.presence.wait{color:#f0dc8a;border-color:#6b5e2a}
-.status{color:#a2b998;font-size:13px}
-@keyframes pulse{70%{box-shadow:0 0 0 7px rgba(0,0,0,0)}100%{box-shadow:0 0 0 0 rgba(0,0,0,0)}}
+    .glass {
+      background: rgba(20, 32, 25, .78);
+      border: 1px solid rgba(64, 88, 69, .45);
+      border-radius: 14px;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
 
-/* Action Buttons */
-button{background:#d8edbc;color:#172311;border:0;border-radius:8px;padding:9px 15px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:transform .1s,filter .15s}
-button:hover{filter:brightness(1.08)}button:active{transform:scale(.97)}
-.btn-secondary{background:rgba(18,28,22,.9);color:#e2eed7;border:1px solid rgba(80,110,85,.5)}
-.btn-secondary:hover{background:rgba(30,46,36,.95);border-color:#8de5ef}
-.icon-btn{display:inline-flex;align-items:center;justify-content:center;padding:7px 11px;background:rgba(18,28,22,.85);color:#eef5e7;border:1px solid rgba(80,110,85,.5);border-radius:8px;position:relative}
-.icon-btn:hover{background:rgba(35,52,41,.95);border-color:#8de5ef;color:#fff}
-.icon-btn .badge-dot{display:none;position:absolute;top:5px;right:5px;width:7px;height:7px;border-radius:50%;background:#3fdc72;box-shadow:0 0 6px #3fdc72}
-.icon-btn .badge-dot.show{display:block}
-.mob-only{display:none}
+    svg.i {
+      width: 16px;
+      height: 16px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex: none;
+    }
 
-/* Telemetry & Quality Dropdowns */
-.hud{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;padding:8px 14px;margin:4px 0 8px;font-size:12px;color:#a5b69c;font-variant-numeric:tabular-nums}
-.hud b{color:#eef5e7;font-weight:600;margin-left:4px}.hud .t{margin-left:auto}.hud .t b{color:#8de5ef}
-.quality-bar{display:flex;align-items:center;justify-content:center;gap:12px;margin:4px 0 10px;padding:8px 14px;flex-wrap:wrap}
-.quality-bar label{color:#d8edbc;font-size:13px;font-weight:600}
-.quality-bar select{background:#0c140f;color:#eef5e7;border:1px solid #405442;border-radius:6px;padding:6px 10px;font:inherit;font-size:13px;cursor:pointer}
-.quality-bar span{font-size:13px;color:#8de5ef;font-weight:500}
-#transport{margin:4px 0 8px;color:#a8bba0;font-size:13px}
+    /* ==========================================
+       VIEW ROUTING: #hubView vs #gameView
+       ========================================== */
+    #hubView {
+      display: block;
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 24px 20px 48px;
+    }
+    #gameView {
+      display: none;
+    }
+    body.in-game #hubView { display: none !important; }
+    body.in-game #gameView { display: grid !important; }
 
-/* Game Canvas Container */
-.screen-container{position:relative;margin:auto;display:flex;justify-content:center;align-items:center;width:100%;max-width:1000px}
-.gameScreen{display:block;width:100%;max-width:960px;aspect-ratio:4/3;object-fit:contain;background:#050906;border:1px solid rgba(80,110,85,.5);border-radius:14px;box-shadow:0 12px 36px rgba(0,0,0,.6),0 0 0 1px rgba(64,84,66,.25);touch-action:none;cursor:pointer}
-.fs-toggle{position:absolute;top:12px;right:16px;display:flex;align-items:center;gap:6px;background:rgba(12,18,15,.88);color:#eef5e7;border:1px solid rgba(80,110,85,.6);border-radius:8px;padding:6px 11px;font-size:12px;font-weight:600;backdrop-filter:blur(8px);transition:all .15s;z-index:10}
-.fs-toggle:hover{background:rgba(30,46,36,.95);border-color:#8de5ef;color:#fff}
-svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+    /* ==========================================
+       HERO & BANNER (MAIN HOMEPAGE)
+       ========================================== */
+    .hub-hero {
+      background: linear-gradient(180deg, rgba(20,34,26,.88) 0%, rgba(12,20,15,.95) 100%);
+      border: 1px solid rgba(141,229,239,.35);
+      border-radius: 24px;
+      padding: 28px 32px 24px;
+      box-shadow: 0 16px 48px rgba(0,0,0,.7), 0 0 32px rgba(141,229,239,.1);
+      margin-bottom: 28px;
+    }
+    .hub-hero-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+    .hub-hero-brand {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .hub-emblem {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(8,14,10,.85);
+      padding: 10px 16px;
+      border-radius: 16px;
+      border: 1px solid rgba(80,110,85,.5);
+    }
+    .fire-dot { width: 14px; height: 14px; border-radius: 50%; background: #ff8b4d; box-shadow: 0 0 10px #ff8b4d; }
+    .water-dot { width: 14px; height: 14px; border-radius: 50%; background: #62d9ed; box-shadow: 0 0 10px #62d9ed; }
 
-/* Virtual Touch D-Pad (Clean, Tactile, Ergonomic) */
-.touch-controls{display:none}
-html.touch{overscroll-behavior-y:none}
-html.touch body{touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
-html.touch .chat-log,html.touch .chat-form input{-webkit-user-select:text;user-select:text}
-html.touch .touch-controls{display:block;position:fixed;left:0;right:0;bottom:0;height:0;z-index:40;pointer-events:none;touch-action:none}
-html.touch .keys{display:none}
-.tc{position:absolute;bottom:max(22px,env(safe-area-inset-bottom));width:74px;height:74px;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(18,28,22,.68);border:2px solid rgba(118,215,233,.55);color:#eef5e7;pointer-events:auto;touch-action:none;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 8px 24px rgba(0,0,0,.5);transition:transform .08s,border-color .12s,background .12s}
-.tc svg{width:36px;height:36px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
-.tc:active,.tc.on{background:rgba(118,215,233,.38);border-color:#76d7e9;box-shadow:0 0 20px rgba(118,215,233,.65);transform:scale(.92)}
-.tc-left{left:max(16px,env(safe-area-inset-left))}
-.tc-right{left:calc(max(16px,env(safe-area-inset-left)) + 86px)}
-.tc-jump{right:max(20px,env(safe-area-inset-right));width:92px;height:92px;border-color:rgba(255,139,77,.65);color:#ffe4d6}
-.tc-jump svg{width:42px;height:42px}
-.tc-jump:active,.tc-jump.on{background:rgba(255,139,77,.4);border-color:#ff8b4d;box-shadow:0 0 24px rgba(255,139,77,.75);transform:scale(.92)}
+    .hub-hero-title h1 {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -.02em;
+      margin: 0 0 4px;
+      color: #fff;
+    }
+    .hub-hero-title h1 span { color: #ff8b4d; }
+    .hub-hero-title h1 em { color: #62d9ed; font-style: normal; }
+    .hub-hero-title p { margin: 0; color: #a5b69c; font-size: 14px; }
 
-/* Fallback Keyboard Buttons (Desktop) */
-.keys{display:flex;gap:12px;justify-content:center;margin:10px 0}
-.keys button{min-width:70px;background:rgba(22,34,27,.85);color:#d8edbc;border:1px solid #405442;border-radius:8px;padding:10px 18px;font-size:16px;touch-action:none}
-.keys button:hover{background:rgba(40,58,45,.95);border-color:#8de5ef}
+    .hub-room-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: rgba(8,14,10,.85);
+      border: 1px solid rgba(80,110,85,.5);
+      border-radius: 14px;
+      padding: 10px 16px;
+      flex-wrap: wrap;
+    }
+    .hub-room-card label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #8de5ef;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+    }
+    .hub-room-link {
+      font-family: monospace;
+      font-size: 12px;
+      color: #eef5e7;
+      background: rgba(18,28,22,.9);
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(64,88,69,.5);
+      max-width: 300px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .hub-copy-btn {
+      background: linear-gradient(135deg, rgba(255,139,77,.3), rgba(98,217,237,.3));
+      border: 1px solid #8de5ef;
+      color: #fff;
+      border-radius: 8px;
+      padding: 7px 14px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all .2s;
+    }
+    .hub-copy-btn:hover { filter: brightness(1.2); transform: translateY(-1px); }
 
-/* Tools Card (Invite Link, Host Controls) */
-#tools{margin:12px 0;padding:12px 16px}
-#tools p{margin:6px 0;color:#c0d2b4;line-height:1.5}
-#invite{display:block;padding:8px 12px;background:rgba(8,14,10,.85);border:1px solid rgba(80,110,85,.4);border-radius:8px;word-break:break-all;color:#8de5ef;font-family:monospace;font-size:12px;text-decoration:none;margin:6px 0}
-#invite:hover{text-decoration:underline}
-.tools-actions{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+    .hub-status-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(64,88,69,.4);
+      font-size: 13px;
+      color: #c0d2b4;
+      flex-wrap: wrap;
+    }
+    .badge-role-pill {
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+    }
+    .badge-role-pill.host { background: rgba(255,139,77,.2); color: #ffab7d; border: 1px solid rgba(255,139,77,.4); }
+    .badge-role-pill.guest { background: rgba(98,217,237,.2); color: #8de5ef; border: 1px solid rgba(98,217,237,.4); }
 
-/* Chat & Voice Sidebar */
-.chat{display:flex;flex-direction:column;position:sticky;top:16px;height:calc(100dvh - 32px);min-height:340px;overflow:hidden}
-.chat-head{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid rgba(64,88,69,.45);font-weight:600;font-size:14px}
-.chat-head-left{display:flex;align-items:center;gap:8px}
-.chat-close{display:none;background:none;border:none;color:#a5b69c;padding:4px;cursor:pointer}
-.chat-close:hover{color:#fff}
-.voice{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid rgba(64,88,69,.45)}
-.voice button{display:inline-flex;align-items:center;gap:6px;padding:7px 11px;font-size:13px;background:rgba(12,20,15,.9);color:#eef5e7;border:1px solid rgba(80,110,85,.5)}
-.voice button.on{border-color:#3fdc72;color:#9df0b0}
-.voice button.talking{background:rgba(63,220,114,.18);box-shadow:0 0 0 2px rgba(63,220,114,.35)}
-.voice .vol{display:flex;align-items:center;gap:8px;flex:1 1 100%;font-size:12px;color:#a5b69c}
-.voice input[type=range]{flex:1;min-width:0;accent-color:#8de5ef;background:transparent}
-.chat-log{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
-.msg{max-width:88%;padding:8px 12px;border-radius:12px;font-size:13.5px;line-height:1.45;word-break:break-word;border:1px solid transparent}
-.msg small{display:block;font-size:11px;opacity:.75;margin-bottom:2px}
-.msg.host{align-self:flex-start;background:rgba(255,139,77,.14);border-color:rgba(255,139,77,.35);color:#ffe3d1}
-.msg.guest{align-self:flex-start;background:rgba(98,217,237,.14);border-color:rgba(98,217,237,.35);color:#d6f6fb}
-.msg.me{align-self:flex-end}
-.msg.sys{align-self:center;max-width:100%;background:none;color:#8ea387;font-size:12px;text-align:center;padding:2px}
-.chat-form{display:flex;gap:8px;padding:10px;border-top:1px solid rgba(64,88,69,.45)}
-.chat-form input{flex:1;min-width:0;background:#0c140f;color:#eef5e7;border:1px solid rgba(80,110,85,.5);border-radius:8px;padding:9px 12px;font:inherit;font-size:14px}
-.chat-form input:focus{outline:none;border-color:#8de5ef}
-.chat-form button{display:flex;align-items:center;justify-content:center;padding:0 14px}
-.pad-badge{display:none}.pad-badge.show{display:inline-flex}
+    .presence {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid rgba(64,88,69,.5);
+      background: rgba(18,28,22,.85);
+    }
+    .presence i { width: 8px; height: 8px; border-radius: 50%; background: #e8c547; box-shadow: 0 0 0 0 rgba(232,197,71,.6); animation: pulse 1.6s infinite; }
+    .presence.on { color: #9df0b0; border-color: #2f6b43; }
+    .presence.on i { background: #3fdc72; box-shadow: 0 0 0 0 rgba(63,220,114,.6); }
+    .presence.wait { color: #f0dc8a; border-color: #6b5e2a; }
+    @keyframes pulse { 70% { box-shadow: 0 0 0 7px rgba(0,0,0,0); } 100% { box-shadow: 0 0 0 0 rgba(0,0,0,0); } }
 
-/* Fullscreen Immersive Rules */
-:fullscreen,:-webkit-full-screen{background:#000!important;width:100vw!important;height:100vh!important;max-width:none!important;margin:0!important;padding:0!important;display:flex!important;align-items:center!important;justify-content:center!important}
-:fullscreen .gameScreen,:-webkit-full-screen .gameScreen{width:100vw!important;height:100vh!important;max-width:none!important;max-height:none!important;border:none!important;border-radius:0!important;aspect-ratio:4/3!important;object-fit:contain!important;background:#000!important}
-:fullscreen .fs-toggle,:-webkit-full-screen .fs-toggle{top:20px;right:20px;opacity:.6}
-:fullscreen .fs-toggle:hover,:-webkit-full-screen .fs-toggle:hover{opacity:1}
+    .hub-hero-actions {
+      margin-top: 18px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .hub-enter-stage-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: linear-gradient(135deg, #3fdc72 0%, #16a34a 100%);
+      color: #041407;
+      border: none;
+      border-radius: 14px;
+      padding: 13px 28px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(63,220,114,.45);
+      transition: all .2s;
+    }
+    .hub-enter-stage-btn:hover {
+      filter: brightness(1.15);
+      transform: translateY(-2px);
+      box-shadow: 0 12px 32px rgba(63,220,114,.7);
+    }
+    .hub-enter-stage-btn svg { width: 18px; height: 18px; fill: currentColor; }
 
-/* Mobile Responsive Optimization (< 900px) */
-@media(max-width:900px){
-  body{padding-bottom:env(safe-area-inset-bottom)}
-  .layout{display:flex;flex-direction:column;padding:6px;gap:6px;max-width:100%}
-  header{padding:6px 8px;margin-bottom:4px;flex-wrap:nowrap}
-  h1{font-size:17px}
-  .mob-only{display:inline-flex}
-  .status{display:none}
-  #transport{display:none}
-  
-  /* Collapsible Stats/Quality drawer on mobile */
-  .hud.mob-collapse,.quality-bar.mob-collapse{display:none}
-  .hud.mob-collapse.show,.quality-bar.mob-collapse.show{display:flex}
-  
-  /* Game screen fits cleanly */
-  .screen-container{margin:4px auto}
-  .gameScreen{width:100%;max-height:calc(100dvh - 120px)}
-  
-  /* Slide-up Bottom Sheet for Chat on Mobile */
-  .chat{position:fixed;left:0;right:0;bottom:0;top:auto;height:72dvh;max-height:560px;z-index:60;border-radius:20px 20px 0 0;transform:translateY(105%);transition:transform .26s cubic-bezier(.16,1,.3,1);box-shadow:0 -10px 40px rgba(0,0,0,.8);border:1px solid rgba(98,217,237,.3);border-bottom:none}
-  .chat.open{transform:translateY(0)}
-  .chat-close{display:inline-flex}
-  .chat-backdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:55;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
-  .chat-backdrop.open{display:block}
-}
-</style>
-<div class="chat-backdrop" id="chatBackdrop"></div>
-<div class="layout"><main class="stage"><header class="glass"><div class="brand"><h1><span>Ateş</span> ve <em>Su</em> <small>· Forest Temple</small></h1></div><div class="top-right"><span class="presence on pad-badge" id="padBadge" role="status"><svg class="i" viewBox="0 0 24 24"><path d="M6 12h4M8 10v4M15 13h.01M18 11h.01"/><path d="M17.32 5H6.68a4 4 0 0 0-3.98 3.59L2 17a2 2 0 0 0 3.4 1.4L8 16h8l2.6 2.4A2 2 0 0 0 22 17l-.7-8.41A4 4 0 0 0 17.32 5z"/></svg><span id="padText"></span></span><span class="presence wait" id="presence"><i></i><span id="presenceText">Arkadaş Bekleniyor</span></span><button type="button" class="icon-btn mob-only" id="mobStatsBtn" title="Ağ ve Çözünürlük Ayarları"><svg class="i" viewBox="0 0 24 24"><path d="M12 20v-6M6 20V10M18 20V4"/></svg></button><button type="button" class="icon-btn mob-only" id="mobChatBtn" title="Sohbet ve Ses"><svg class="i" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span class="badge-dot" id="chatUnreadDot"></span></button><span class="status" id="status">Bağlanıyor…</span></div></header><p id="role" class="role-badge"></p>
-<div class="hud glass mob-collapse" id="hud" aria-label="Canlı telemetri"><span>RTT<b id="hudRtt">--</b></span><span>Jitter<b id="hudJitter">--</b></span><span>Kayıp<b id="hudLoss">--</b></span><span>FPS<b id="hudFps">--</b></span><span>Çözünürlük<b id="hudRes">--</b></span><span>Bitrate<b id="hudBps">--</b></span><span class="t">Aktarım<b id="hudTransport">--</b></span></div>
-<div class="quality-bar glass mob-collapse" id="qualityBarWrap"><label for="qualitySelect">Çözünürlük & Kalite:</label><select id="qualitySelect"><option value="auto" selected>Otomatik (Ağ Hızına Göre)</option><option value="ultra">Ultra (1080p · 60 FPS)</option><option value="high">Yüksek (720p · 60 FPS)</option><option value="medium">Orta (540p · 60 FPS)</option><option value="low">Düşük (360p · 30 FPS)</option></select><span id="currentQualityBadge">720p (Otomatik)</span></div><p id="transport">Görüntü bağlanıyor…</p><div class="screen-container" id="screenContainer"><video id="liveVideo" class="gameScreen" autoplay muted playsinline style="display:none"></video><img class="gameScreen" id="screen" alt="Özgün oyun oturumunun canlı görüntüsü"><button id="fsBtn" class="fs-toggle" title="Tam Ekran (F)"><svg class="i" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/></svg><span id="fsLabel">Tam Ekran (F)</span></button><div class="touch-controls" id="touchControls" aria-label="Dokunmatik kontroller"><button type="button" class="tc tc-left" data-bit="1" aria-label="Sol"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><button type="button" class="tc tc-right" data-bit="2" aria-label="Sağ"><svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></button><button type="button" class="tc tc-jump" data-bit="4" aria-label="Zıpla"><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></div></div><div class="keys" id="keys"></div><div id="tools" class="glass"><p>Arkadaşına bu bağlantıyı gönder:</p><a id="invite"></a><div class="tools-actions"><button id="copy">Bağlantıyı kopyala</button> <button id="reload" class="btn-secondary">Oyunu yeniden yükle</button> <button id="stop" class="btn-secondary">Misafiri çıkar / bağlantıyı yenile</button></div><p><small id="saveInfo">İlerleme yedeği: bekleniyor</small></p><small style="color:#8ea387">Menü, seviye seçimi ve devam et için iki oyuncu da fare veya dokunarak tıklayabilir. Ateş ← ↑ →, Su A / W / D veya dokunmatik D-Pad ile oynar.</small></div><p id="info" style="display:none">Görüntü yalnızca bu oyunun ayrı tarayıcı oturumundan gelir. Tam ekran için ekrandaki butona veya F tuşuna basabilirsin.</p></main>
-<aside class="chat glass" id="chatDrawer" aria-label="Sohbet"><div class="chat-head"><div class="chat-head-left"><svg class="i" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>Sohbet & Sesli İletişim</span></div><button type="button" class="chat-close" id="chatCloseBtn" aria-label="Kapat"><svg class="i" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div><div class="voice" id="voice" aria-label="Sesli sohbet"><button type="button" id="micBtn" aria-pressed="false" title="Mikrofonu aç veya kapat"><svg class="i" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/></svg><span class="label">Mikrofonu Aç</span></button><button type="button" id="pttBtn" aria-pressed="false" title="Açıkken yalnızca V tuşunu basılı tuttuğunda konuşursun"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49M7.76 16.24a6 6 0 0 1 0-8.49M19.07 4.93a10 10 0 0 1 0 14.14M4.93 19.07a10 10 0 0 1 0-14.14"/></svg>Bas-Konuş (V)</button><label class="vol" for="voiceVol"><svg class="i" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4zM15.54 8.46a5 5 0 0 1 0 7.07"/></svg>Arkadaş sesi<input type="range" id="voiceVol" min="0" max="100" step="1" value="100"></label><audio id="peerVoice" autoplay></audio></div><div class="chat-log" id="chatLog" role="log" aria-live="polite"></div><form class="chat-form" id="chatForm" autocomplete="off"><input id="chatInput" maxlength="300" placeholder="Mesaj yaz…" aria-label="Mesaj"><button type="submit" title="Gönder" aria-label="Gönder"><svg class="i" viewBox="0 0 24 24"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg></button></form></aside></div><script src="/mask.js"></script><script src="/stream.js"></script><script>
-const token=location.hash.slice(1);let ws,role,sessionEpoch=null,lastUrl,seatRetries=0;const screen=document.querySelector('#screen'),statusEl=document.querySelector('#status');
-let inputSeq=0;// Returns true when the message went over the WebRTC data channel; reliable=true forces the WebSocket.
-function send(x,reliable){if(x.type==='inputState'||x.type==='key'||x.type==='heartbeat'){x.seq=++inputSeq;if(!reliable&&receiver.input(x))return true}if(ws?.readyState===1)ws.send(JSON.stringify(x));return false}
-const receiver=new CoopVideo(document.querySelector('#liveVideo'),screen,send,document.querySelector('#transport'));window.__coopVideo=receiver;
-const controls=new CoopControls(send),held=controls.held;window.__coopControls=controls;
-document.querySelector('#qualitySelect').addEventListener('change',e=>{receiver.setQuality(e.target.value)});
-const screenContainer=document.querySelector('#screenContainer'),fsBtn=document.querySelector('#fsBtn');
-function toggleFullscreen(){
-  if(!document.fullscreenElement&&!document.webkitFullscreenElement){
-    if(screenContainer.requestFullscreen)screenContainer.requestFullscreen();
-    else if(screenContainer.webkitRequestFullscreen)screenContainer.webkitRequestFullscreen();
-  }else{
-    if(document.exitFullscreen)document.exitFullscreen();
-    else if(document.webkitExitFullscreen)document.webkitExitFullscreen();
-  }
-}
-fsBtn.addEventListener('click',toggleFullscreen);
-function updateFsButton(){
-  const isFs=!!(document.fullscreenElement||document.webkitFullscreenElement);
-  document.querySelector('#fsLabel').textContent=isFs?'Pencereye Dön (F)':'Tam Ekran (F)';
-}
-document.addEventListener('fullscreenchange',updateFsButton);
-document.addEventListener('webkitfullscreenchange',updateFsButton);
-screen.addEventListener('dblclick',toggleFullscreen);
-document.querySelector('#liveVideo').addEventListener('dblclick',toggleFullscreen);
+    /* ==========================================
+       6-TEMPLE CARDS GRID
+       ========================================== */
+    .hub-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 22px;
+    }
+    .game-card {
+      position: relative;
+      background: rgba(16,26,20,.72);
+      border: 1px solid rgba(64,88,69,.5);
+      border-radius: 20px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: all .26s cubic-bezier(.16,1,.3,1);
+      box-shadow: 0 10px 30px rgba(0,0,0,.4);
+      cursor: pointer;
+    }
+    .game-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 18px 40px rgba(0,0,0,.6);
+      border-color: rgba(141,229,239,.65);
+    }
+    .game-card.active-card {
+      border-color: #3fdc72;
+      box-shadow: 0 0 30px rgba(63,220,114,.25), 0 12px 36px rgba(0,0,0,.5);
+    }
 
-// Mobile Drawer & Stats Toggle
-const chatDrawer=document.querySelector('#chatDrawer'),chatBackdrop=document.querySelector('#chatBackdrop'),mobChatBtn=document.querySelector('#mobChatBtn'),chatCloseBtn=document.querySelector('#chatCloseBtn');
-const mobStatsBtn=document.querySelector('#mobStatsBtn'),hudEl=document.querySelector('#hud'),qualityBarWrap=document.querySelector('#qualityBarWrap');
-function toggleChatDrawer(open){
-  const state=open!==undefined?open:!chatDrawer.classList.contains('open');
-  chatDrawer.classList.toggle('open',state);
-  chatBackdrop.classList.toggle('open',state);
-  if(state)document.querySelector('#chatUnreadDot').classList.remove('show');
-}
-mobChatBtn?.addEventListener('click',()=>toggleChatDrawer());
-chatCloseBtn?.addEventListener('click',()=>toggleChatDrawer(false));
-chatBackdrop?.addEventListener('click',()=>toggleChatDrawer(false));
-mobStatsBtn?.addEventListener('click',()=>{
-  hudEl.classList.toggle('show');
-  qualityBarWrap.classList.toggle('show');
-});
+    .card-top-stripe { height: 6px; width: 100%; }
+    .stripe-forest { background: linear-gradient(90deg, #10b981, #059669); }
+    .pill-forest { background: rgba(16,185,129,.2); color: #6ee7b7; border: 1px solid rgba(16,185,129,.4); }
 
-function release(){controls.releaseAll()}
-function key(code,down){return controls.key(code,down)}
-function connect(){ws=new WebSocket(`${location.protocol==='https:'?'wss':'ws'}://${location.host}/play?token=${encodeURIComponent(token)}`);ws.binaryType='blob';ws.onmessage=e=>{if(e.data instanceof Blob){receiver.noteFrame(e.data.size);const next=URL.createObjectURL(e.data);screen.onload=()=>{if(lastUrl)URL.revokeObjectURL(lastUrl);lastUrl=next;send({type:'frameAck'})};screen.src=next;return}const m=JSON.parse(e.data);if(m.type==='rtcOffer')(m.restart?receiver.reoffer(m.offer):receiver.offer(m.offer,m.voiceMid)).catch(()=>receiver.fallback());if(m.type==='rtcIce')receiver.ice(m.candidate).catch(()=>{});if(m.type==='rtcFallback')receiver.fallback(false);if(m.type==='qualityChanged'){const b=document.querySelector('#currentQualityBadge');if(b)b.textContent=`${m.label.split(' ')[0]} (${m.mode==='auto'?'Otomatik':'Sabit'})`}if(m.type==='hello'){role=m.role;sessionEpoch=m.epoch;seatRetries=0;controls.setSession(role,sessionEpoch);statusEl.textContent='Bağlı';const roleEl=document.querySelector('#role');roleEl.className='role-badge '+(role==='host'?'fire':'water');roleEl.textContent=role==='host'?'Sen Ateşsin · ← ↑ → ile oyna. Arkadaşın Su karakterini yönetir.':'Sen Susun · A / W / D ile oyna. Ev sahibi Ateş karakterini yönetir.';document.querySelector('#tools').style.display=role==='host'?'block':'none';document.querySelector('#keys').replaceChildren();for(const [label,code]of(role==='host'?[['←','ArrowLeft'],['↑','ArrowUp'],['→','ArrowRight']]:[['A','KeyA'],['W','KeyW'],['D','KeyD']])){const b=document.createElement('button');b.textContent=label;b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);key(code,true)};b.onpointerup=b.onpointercancel=()=>key(code,false);document.querySelector('#keys').append(b)}}if(m.type==='saveStatus')document.querySelector('#saveInfo').textContent=m.keys?`İlerleme yedeği: ${m.keys} kayıt · ${new Date(m.savedAt||Date.now()).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})}`:'İlerleme yedeği: henüz kayıt yok';if(m.type==='invite'){document.querySelector('#invite').textContent=m.url;document.querySelector('#invite').href=m.url}if(m.type==='presence'){statusEl.textContent=m.guest?'İki oyuncu bağlı':'Misafir bekleniyor';setFriend(role==='host'?m.guest:m.host)}if(m.type==='chatHistory'){chatLog.replaceChildren();friendOnline=null;for(const c of m.messages)addChat(c)}if(m.type==='chat')addChat(m);if(m.type==='pong')receiver.notePong(performance.now()-m.at);if(m.type==='error')statusEl.textContent=m.message};ws.onclose=e=>{receiver.fallback(false);release();controls.setSession(null,null);friendOnline=null;setFriend(false,true);const seatBusy=e.code===4001&&/Seat occupied|Host connected/.test(e.reason)&&seatRetries<10;statusEl.textContent=seatBusy?'Eski bağlantı kapanıyor, yeniden deneniyor…':e.code===4001?'Bağlantı geçersiz veya başka oyuncu bağlı':'Bağlantı kesildi';if(seatBusy){seatRetries++;setTimeout(connect,2000)}else if(e.code!==4001)setTimeout(connect,1500)}}
-document.addEventListener('keydown',e=>{
-  if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
-  if((e.key==='f'||e.key==='F')&&!e.repeat&&document.activeElement?.tagName!=='INPUT'){toggleFullscreen();e.preventDefault();return;}
-  if(key(e.code,true))e.preventDefault();
-});
-document.addEventListener('keyup',e=>{if(e.target.tagName==='INPUT')return;if(key(e.code,false))e.preventDefault()});window.addEventListener('blur',release);document.addEventListener('visibilitychange',()=>{if(document.hidden)release()});
-function clickGame(e){if(role){const r=e.currentTarget.getBoundingClientRect();send({type:'click',x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height})}};screen.onclick=clickGame;document.querySelector('#liveVideo').onclick=clickGame;
-const copyBtn=document.querySelector('#copy');
-copyBtn.onclick=()=>{navigator.clipboard.writeText(document.querySelector('#invite').href);const old=copyBtn.textContent;copyBtn.textContent='Kopyalandı!';setTimeout(()=>copyBtn.textContent=old,2000)};
-document.querySelector('#stop').onclick=()=>send({type:'rotate'});document.querySelector('#reload').onclick=()=>{receiver.fallback();send({type:'reload'})};setInterval(()=>{if(ws?.readyState===1&&!receiver.pc)send({type:'rtcStart'})},2000);connect();
-const hud={rtt:'#hudRtt',jitter:'#hudJitter',loss:'#hudLoss',fps:'#hudFps',res:'#hudRes',bps:'#hudBps',transport:'#hudTransport'};
-for(const k in hud)hud[k]=document.querySelector(hud[k]);
-receiver.onTelemetry=t=>{
-  hud.rtt.textContent=t.rtt==null?'--':t.rtt+' ms';hud.jitter.textContent=t.jitter==null?'--':t.jitter+' ms';
-  hud.loss.textContent=t.loss==null?'--':t.loss.toFixed(1)+' %';hud.fps.textContent=t.fps;
-  hud.res.textContent=t.res||'--';hud.bps.textContent=t.bps?(t.bps/1e6).toFixed(1)+' Mbps':'--';hud.transport.textContent=t.transport;
-};
-setInterval(()=>{if(ws?.readyState===1)send({type:'ping',at:performance.now()})},2000);
-const padBadge=document.querySelector('#padBadge');
-controls.onPad=(label,id)=>{padBadge.classList.toggle('show',!!label);padBadge.title=id;document.querySelector('#padText').textContent=label?`Gamepad Bağlandı (${label})`:''};
-function enableTouch(){document.documentElement.classList.add('touch')}
-function checkTouch(){if('ontouchstart' in window||navigator.maxTouchPoints>0||(window.innerWidth&&window.innerWidth<=900)||/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||location.search.includes('touch')||location.hash.includes('touch'))enableTouch()}
-checkTouch();
-window.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'||(window.innerWidth&&window.innerWidth<=900))enableTouch()},{capture:true,passive:true});
-window.addEventListener('resize',checkTouch);
-document.addEventListener('gesturestart',e=>e.preventDefault());
-controls.bindTouch(document.querySelector('#touchControls'));
-const voice=new CoopVoice({audio:document.querySelector('#peerVoice'),micBtn:document.querySelector('#micBtn'),pttBtn:document.querySelector('#pttBtn'),volume:document.querySelector('#voiceVol'),onMessage:text=>addChat({role:'sys',text})});
-receiver.onVoice=tx=>voice.attach(tx);window.__coopVoice=voice;
-const chatLog=document.querySelector('#chatLog'),chatInput=document.querySelector('#chatInput');let friendOnline=null;
-function addChat(m){
-  const el=document.createElement('div');
-  if(m.role==='sys'){el.className='msg sys';el.textContent=m.text}
-  else{el.className='msg '+m.role+(m.role===role?' me':'');const who=document.createElement('small');
-    who.textContent=m.sender+' · '+new Date(m.at).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});
-    const body=document.createElement('span');body.textContent=m.text;el.append(who,body)}
-  const stick=chatLog.scrollHeight-chatLog.scrollTop-chatLog.clientHeight<60;
-  chatLog.append(el);while(chatLog.children.length>200)chatLog.firstChild.remove();
-  if(stick||m.role===role)chatLog.scrollTop=chatLog.scrollHeight;
-  if(m.role!=='sys'&&m.role!==role&&!chatDrawer.classList.contains('open')){
-    document.querySelector('#chatUnreadDot')?.classList.add('show');
-  }
-}
-function setFriend(online,silent){
-  const name=role==='host'?'Su':'Ateş',badge=document.querySelector('#presence');
-  badge.className='presence '+(online?'on':'wait');
-  document.querySelector('#presenceText').textContent=online?'Arkadaşın Bağlandı ('+name+')':(role==='guest'?'Ev Sahibi Bekleniyor':'Arkadaş Bekleniyor (Link Panoda)');
-  if(!silent&&friendOnline!==online&&(online||friendOnline!==null))addChat({role:'sys',text:online?'Arkadaşın ('+name+') odaya bağlandı.':'Arkadaşın ('+name+') bağlantısı koptu.'});
-  friendOnline=online;
-}
-document.querySelector('#chatForm').addEventListener('submit',e=>{e.preventDefault();const text=chatInput.value.trim();if(text){send({type:'chat',text});chatInput.value=''}});
-chatInput.addEventListener('focus',release);
-</script></html>
+    .stripe-light { background: linear-gradient(90deg, #f59e0b, #d97706); }
+    .pill-light { background: rgba(245,158,11,.2); color: #fde68a; border: 1px solid rgba(245,158,11,.4); }
+
+    .stripe-ice { background: linear-gradient(90deg, #06b6d4, #0284c7); }
+    .pill-ice { background: rgba(6,182,212,.2); color: #a5f3fc; border: 1px solid rgba(6,182,212,.4); }
+
+    .stripe-crystal { background: linear-gradient(90deg, #a855f7, #7c3aed); }
+    .pill-crystal { background: rgba(168,85,247,.2); color: #e9d5ff; border: 1px solid rgba(168,85,247,.4); }
+
+    .stripe-elements { background: linear-gradient(90deg, #ec4899, #f97316); }
+    .pill-elements { background: rgba(236,72,153,.2); color: #fbcfe8; border: 1px solid rgba(236,72,153,.4); }
+
+    .stripe-fairytales { background: linear-gradient(90deg, #f43f5e, #fb7185); }
+    .pill-fairytales { background: rgba(244,63,94,.2); color: #fecdd3; border: 1px solid rgba(244,63,94,.4); }
+
+    .card-body { padding: 22px; display: flex; flex-direction: column; flex: 1; }
+    .card-badge-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .temple-pill { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; padding: 3px 9px; border-radius: 999px; }
+    .temple-year { font-size: 11.5px; color: #8ea387; font-weight: 500; }
+    .card-title { font-size: 18px; font-weight: 800; color: #fff; margin: 0 0 2px; }
+    .card-subtitle { font-size: 12.5px; color: #8de5ef; margin-bottom: 10px; font-weight: 600; }
+    .card-desc { font-size: 13px; color: #b4c7ad; line-height: 1.5; margin: 0 0 16px; flex: 1; }
+    
+    .card-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 20px; }
+    .card-tag { background: rgba(8,14,10,.8); border: 1px solid rgba(80,110,85,.4); border-radius: 6px; padding: 3px 8px; font-size: 11px; color: #d8edbc; }
+
+    .card-play-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all .2s;
+      border: none;
+    }
+    .card-play-btn.primary {
+      background: linear-gradient(135deg, #ff8b4d 0%, #e05315 100%);
+      color: #fff;
+      box-shadow: 0 6px 20px rgba(224,83,21,.4);
+    }
+    .card-play-btn.primary:hover {
+      box-shadow: 0 8px 26px rgba(224,83,21,.65);
+      transform: translateY(-2px);
+    }
+    .card-play-btn.active {
+      background: rgba(63,220,114,.22) !important;
+      color: #3fdc72 !important;
+      border: 1px solid #3fdc72 !important;
+      box-shadow: 0 0 16px rgba(63,220,114,.4) !important;
+    }
+    .card-play-btn.active:hover {
+      background: rgba(63,220,114,.35) !important;
+      transform: translateY(-2px);
+    }
+
+    /* ==========================================
+       GAME STAGE LAYOUT (#gameView)
+       ========================================= */
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 330px;
+      gap: 18px;
+      max-width: 1520px;
+      margin: auto;
+      padding: 16px;
+    }
+    .stage { min-width: 0; display: flex; flex-direction: column; }
+    
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 14px;
+      margin-bottom: 8px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand h1 { font-size: 19px; margin: 0; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+    .brand h1 span { color: #ff8b4d; }
+    .brand h1 em { color: #62d9ed; font-style: normal; }
+    .brand h1 small { color: #8ea387; font-size: 12px; font-weight: 500; }
+
+    .hub-nav-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: linear-gradient(135deg, rgba(255,139,77,.22), rgba(98,217,237,.22));
+      border: 1px solid rgba(141,229,239,.45);
+      border-radius: 12px;
+      padding: 7px 14px;
+      color: #eef5e7;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all .2s;
+    }
+    .hub-nav-btn:hover {
+      border-color: #8de5ef;
+      background: linear-gradient(135deg, rgba(255,139,77,.35), rgba(98,217,237,.35));
+      box-shadow: 0 0 20px rgba(141,229,239,.4);
+      transform: translateY(-1px);
+    }
+    .hub-active-tag {
+      background: rgba(10,18,13,.85);
+      border: 1px solid rgba(141,229,239,.4);
+      border-radius: 8px;
+      padding: 2px 8px;
+      font-size: 11px;
+      color: #8de5ef;
+    }
+
+    .top-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .role-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: rgba(12,20,15,.8);
+      border: 1px solid rgba(64,88,69,.5);
+      color: #d4e5cb;
+    }
+    .role-badge.fire { border-color: rgba(255,139,77,.5); color: #ffbe99; background: rgba(255,139,77,.1); }
+    .role-badge.water { border-color: rgba(98,217,237,.5); color: #b3f0fa; background: rgba(98,217,237,.1); }
+
+    .status { color: #a2b998; font-size: 13px; }
+    button {
+      background: #d8edbc;
+      color: #172311;
+      border: 0;
+      border-radius: 8px;
+      padding: 9px 15px;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform .1s, filter .15s;
+    }
+    button:hover { filter: brightness(1.08); }
+    button:active { transform: scale(.97); }
+    .btn-secondary { background: rgba(18,28,22,.9); color: #e2eed7; border: 1px solid rgba(80,110,85,.5); }
+    .btn-secondary:hover { background: rgba(30,46,36,.95); border-color: #8de5ef; }
+
+    .hud { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; padding: 8px 14px; margin: 4px 0 8px; font-size: 12px; color: #a5b69c; font-variant-numeric: tabular-nums; }
+    .hud b { color: #eef5e7; font-weight: 600; margin-left: 4px; }
+    .hud .t { margin-left: auto; }
+    .hud .t b { color: #8de5ef; }
+
+    .quality-bar { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 4px 0 10px; padding: 8px 14px; flex-wrap: wrap; }
+    .quality-bar label { color: #d8edbc; font-size: 13px; font-weight: 600; }
+    .quality-bar select { background: #0c140f; color: #eef5e7; border: 1px solid #405442; border-radius: 6px; padding: 6px 10px; font: inherit; font-size: 13px; cursor: pointer; }
+    .quality-bar span { font-size: 13px; color: #8de5ef; font-weight: 500; }
+    #transport { margin: 4px 0 8px; color: #a8bba0; font-size: 13px; }
+
+    .screen-container { position: relative; margin: auto; display: flex; justify-content: center; align-items: center; width: 100%; max-width: 1000px; }
+    .gameScreen { display: block; width: 100%; max-width: 960px; aspect-ratio: 4/3; object-fit: contain; background: #050906; border: 1px solid rgba(80,110,85,.5); border-radius: 14px; box-shadow: 0 12px 36px rgba(0,0,0,.6); touch-action: none; cursor: pointer; }
+    .fs-toggle { position: absolute; top: 12px; right: 16px; display: flex; align-items: center; gap: 6px; background: rgba(12,18,15,.88); color: #eef5e7; border: 1px solid rgba(80,110,85,.6); border-radius: 8px; padding: 6px 11px; font-size: 12px; font-weight: 600; backdrop-filter: blur(8px); z-index: 10; }
+    .fs-toggle:hover { background: rgba(30,46,36,.95); border-color: #8de5ef; color: #fff; }
+
+    .touch-controls { display: none; }
+    html.touch overscroll-behavior-y: none;
+    html.touch body { touch-action: pan-y; -webkit-user-select: none; user-select: none; }
+    html.touch .touch-controls { display: block; position: fixed; left: 0; right: 0; bottom: 0; height: 0; z-index: 40; pointer-events: none; }
+    html.touch .keys { display: none; }
+    .tc { position: absolute; bottom: max(22px, env(safe-area-inset-bottom)); width: 74px; height: 74px; padding: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(18,28,22,.68); border: 2px solid rgba(118,215,233,.55); color: #eef5e7; pointer-events: auto; touch-action: none; backdrop-filter: blur(10px); }
+    .tc svg { width: 36px; height: 36px; fill: none; stroke: currentColor; stroke-width: 2.4; pointer-events: none; }
+    .tc:active, .tc.on { background: rgba(118,215,233,.38); border-color: #76d7e9; transform: scale(.92); }
+    .tc-left { left: max(16px, env(safe-area-inset-left)); }
+    .tc-right { left: calc(max(16px, env(safe-area-inset-left)) + 86px); }
+    .tc-jump { right: max(20px, env(safe-area-inset-right)); width: 92px; height: 92px; border-color: rgba(255,139,77,.65); color: #ffe4d6; }
+    .tc-jump svg { width: 42px; height: 42px; }
+    .tc-jump:active, .tc-jump.on { background: rgba(255,139,77,.4); border-color: #ff8b4d; transform: scale(.92); }
+
+    .keys { display: flex; gap: 12px; justify-content: center; margin: 10px 0; }
+    .keys button { min-width: 70px; background: rgba(22,34,27,.85); color: #d8edbc; border: 1px solid #405442; border-radius: 8px; padding: 10px 18px; font-size: 16px; touch-action: none; }
+    
+    #tools { margin: 12px 0; padding: 12px 16px; }
+    #tools p { margin: 6px 0; color: #c0d2b4; line-height: 1.5; }
+    #invite { display: block; padding: 8px 12px; background: rgba(8,14,10,.85); border: 1px solid rgba(80,110,85,.4); border-radius: 8px; word-break: break-all; color: #8de5ef; font-family: monospace; font-size: 12px; text-decoration: none; margin: 6px 0; }
+    .tools-actions { display: flex; gap: 10px; flex-wrap: wrap; margin: 10px 0; }
+
+    .chat { display: flex; flex-direction: column; position: sticky; top: 16px; height: calc(100dvh - 32px); min-height: 340px; overflow: hidden; }
+    .chat-head { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; border-bottom: 1px solid rgba(64,88,69,.45); font-weight: 600; font-size: 14px; }
+    .voice { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid rgba(64,88,69,.45); }
+    .voice button { display: inline-flex; align-items: center; gap: 6px; padding: 7px 11px; font-size: 13px; background: rgba(12,20,15,.9); color: #eef5e7; border: 1px solid rgba(80,110,85,.5); }
+    .voice button.on { border-color: #3fdc72; color: #9df0b0; }
+    .voice .vol { display: flex; align-items: center; gap: 8px; flex: 1 1 100%; font-size: 12px; color: #a5b69c; }
+    .voice input[type=range] { flex: 1; min-width: 0; accent-color: #8de5ef; background: transparent; }
+    .chat-log { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+    .msg { max-width: 88%; padding: 8px 12px; border-radius: 12px; font-size: 13.5px; line-height: 1.45; word-break: break-word; }
+    .msg small { display: block; font-size: 11px; opacity: .75; margin-bottom: 2px; }
+    .msg.host { align-self: flex-start; background: rgba(255,139,77,.14); border: 1px solid rgba(255,139,77,.35); color: #ffe3d1; }
+    .msg.guest { align-self: flex-start; background: rgba(98,217,237,.14); border: 1px solid rgba(98,217,237,.35); color: #d6f6fb; }
+    .msg.me { align-self: flex-end; }
+    .msg.sys { align-self: center; background: none; color: #8ea387; font-size: 12px; text-align: center; }
+    .chat-form { display: flex; gap: 8px; padding: 10px; border-top: 1px solid rgba(64,88,69,.45); }
+    .chat-form input { flex: 1; min-width: 0; background: #0c140f; color: #eef5e7; border: 1px solid rgba(80,110,85,.5); border-radius: 8px; padding: 9px 12px; font: inherit; font-size: 14px; }
+    .chat-form button { display: flex; align-items: center; justify-content: center; padding: 0 14px; }
+    .pad-badge { display: none; }
+    .pad-badge.show { display: inline-flex; }
+
+    :fullscreen, :-webkit-full-screen { background: #000 !important; width: 100vw !important; height: 100vh !important; display: flex !important; align-items: center !important; justify-content: center !important; }
+    :fullscreen .gameScreen, :-webkit-full-screen .gameScreen { width: 100vw !important; height: 100vh !important; max-width: none !important; border: none !important; border-radius: 0 !important; aspect-ratio: 4/3 !important; object-fit: contain !important; }
+
+    @media (max-width: 900px) {
+      .layout { display: flex; flex-direction: column; padding: 6px; }
+      .hub-hero { padding: 18px 16px; border-radius: 18px; }
+      .hub-grid { grid-template-columns: 1fr; }
+      .chat { display: none; } /* On mobile, full width game */
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==========================================
+       ANA SAYFA: TAPINAK KÜTÜPHANESİ (#hubView)
+       ========================================== -->
+  <main id="hubView">
+    <div class="hub-hero">
+      <div class="hub-hero-top">
+        <div class="hub-hero-brand">
+          <div class="hub-emblem">
+            <span class="fire-dot"></span>
+            <span class="water-dot"></span>
+          </div>
+          <div class="hub-hero-title">
+            <h1><span>Ateş</span> ve <em>Su</em> · Tapınak Kütüphanesi</h1>
+            <p>Orijinal serinin 6 efsane oyunu tek bir co-op yayınında. Tapınağını seç ve arkadaşınla birlikte oyna!</p>
+          </div>
+        </div>
+
+        <div class="hub-room-card" id="hubRoomBox">
+          <label>Arkadaş Davet Linki:</label>
+          <span class="hub-room-link" id="hubInviteLink">Bağlantı hazırlanıyor...</span>
+          <button type="button" class="hub-copy-btn" id="hubCopyBtn">Link Kopyala</button>
+        </div>
+      </div>
+
+      <div class="hub-status-strip">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span class="badge-role-pill host" id="hubRoleBadge">Rol: Ateş (Ev Sahibi)</span>
+          <span id="hubRoleHint">Ev Sahibi olarak istediğiniz oyunu seçip doğrudan başlatabilirsiniz.</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;">
+          <span class="presence wait" id="hubPresence"><i></i><span id="hubPresenceText">Misafir Bekleniyor</span></span>
+        </div>
+      </div>
+
+      <div class="hub-hero-actions">
+        <button type="button" class="hub-enter-stage-btn" id="heroPlayBtn">
+          <svg class="i" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          <span>Odaya / Canlı Sahneye Gir ▶</span>
+        </button>
+        <span style="color:#a5b69c;font-size:13px;">veya aşağıdaki 6 tapınaktan birine tıklayıp doğrudan başlayın</span>
+      </div>
+    </div>
+
+    <div class="hub-grid" id="hubCardGrid">
+      <!-- Card 1 -->
+      <div class="game-card active-card" data-id="forest">
+        <div class="card-top-stripe stripe-forest"></div>
+        <div class="card-body">
+          <div class="card-badge-row">
+            <span class="temple-pill pill-forest">Orman Tapınağı</span>
+            <span class="temple-year">2009 · Klasik</span>
+          </div>
+          <h3 class="card-title">1. Orman Tapınağı</h3>
+          <div class="card-subtitle">The Forest Temple</div>
+          <p class="card-desc">Efsanenin başladığı yer. 32 seviye, lav ve su havuzları, kaldıraçlar ve kutu bulmacaları.</p>
+          <div class="card-tags">
+            <span class="card-tag">32 Seviye</span>
+            <span class="card-tag">100% Çevrimdışı</span>
+            <span class="card-tag">Saf Reklamsız</span>
+            <span class="card-tag">Kayıt Aktif</span>
+          </div>
+          <button type="button" class="card-play-btn active" data-id="forest">
+            <span class="btn-text">▶ Odaya Gir (Şu An Oynanıyor)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Card 2 -->
+      <div class="game-card" data-id="light">
+        <div class="card-top-stripe stripe-light"></div>
+        <div class="card-body">
+          <div class="card-badge-row">
+            <span class="temple-pill pill-light">Işık Tapınağı</span>
+            <span class="temple-year">2010 · Bölüm 2</span>
+          </div>
+          <h3 class="card-title">2. Işık Tapınağı</h3>
+          <div class="card-subtitle">The Light Temple</div>
+          <p class="card-desc">Aynaları hareket ettirerek ışık ışınlarını yönlendirin, açıları kırın ve sensörleri tetikleyin.</p>
+          <div class="card-tags">
+            <span class="card-tag">Işık Dedektörleri</span>
+            <span class="card-tag">Açılı Aynalar</span>
+            <span class="card-tag">Işın Prizmaları</span>
+          </div>
+          <button type="button" class="card-play-btn primary" data-id="light">
+            <span class="btn-text">Bu Tapınağa Gir ▶</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Card 3 -->
+      <div class="game-card" data-id="ice">
+        <div class="card-top-stripe stripe-ice"></div>
+        <div class="card-body">
+          <div class="card-badge-row">
+            <span class="temple-pill pill-ice">Buz Tapınağı</span>
+            <span class="temple-year">2012 · Bölüm 3</span>
+          </div>
+          <h3 class="card-title">3. Buz Tapınağı</h3>
+          <div class="card-subtitle">The Ice Temple</div>
+          <p class="card-desc">Ateş buzu eritir, Su dondurur. Kaygan zeminler, buz blokları ve dondurucu tuzaklar.</p>
+          <div class="card-tags">
+            <span class="card-tag">Buz ve Kar Fiziği</span>
+            <span class="card-tag">Dondurma & Eritme</span>
+            <span class="card-tag">Kaygan Zemin</span>
+          </div>
+          <button type="button" class="card-play-btn primary" data-id="ice">
+            <span class="btn-text">Bu Tapınağa Gir ▶</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Card 4 -->
+      <div class="game-card" data-id="crystal">
+        <div class="card-top-stripe stripe-crystal"></div>
+        <div class="card-body">
+          <div class="card-badge-row">
+            <span class="temple-pill pill-crystal">Kristal Tapınağı</span>
+            <span class="temple-year">2013 · Bölüm 4</span>
+          </div>
+          <h3 class="card-title">4. Kristal Tapınağı</h3>
+          <div class="card-subtitle">The Crystal Temple</div>
+          <p class="card-desc">Boyutlar arası geçiş. İki farklı odayı birbirine bağlayan sihirli kristal portallar.</p>
+          <div class="card-tags">
+            <span class="card-tag">Işınlanma Portalları</span>
+            <span class="card-tag">Çift Taraflı Geçiş</span>
+            <span class="card-tag">Simetri Bulmacaları</span>
+          </div>
+          <button type="button" class="card-play-btn primary" data-id="crystal">
+            <span class="btn-text">Bu Tapınağa Gir ▶</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Card 5 -->
+      <div class="game-card" data-id="elements">
+        <div class="card-top-stripe stripe-elements"></div>
+        <div class="card-body">
+          <div class="card-badge-row">
+            <span class="temple-pill pill-elements">Elementler</span>
+            <span class="temple-year">2019 · Dev Dünya</span>
+          </div>
+          <h3 class="card-title">5. Elementler</h3>
+          <div class="card-subtitle">Elements</div>
+          <p class="card-desc">Ateş, Su, Orman, Rüzgar ve Işık tapınaklarının tümünü bir araya toplayan dev harita.</p>
+          <div class="card-tags">
+            <span class="card-tag">Rüzgar Tapınağı</span>
+            <span class="card-tag">Tüm Elementler</span>
+            <span class="card-tag">Gelişmiş Grafikler</span>
+          </div>
+          <button type="button" class="card-play-btn primary" data-id="elements">
+            <span class="btn-text">Bu Tapınağa Gir ▶</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Card 6 -->
+      <div class="game-card" data-id="fairytales">
+        <div class="card-top-stripe stripe-fairytales"></div>
+        <div class="card-body">
+          <div class="card-badge-row">
+            <span class="temple-pill pill-fairytales">Peri Masalları</span>
+            <span class="temple-year">2021 · Bölüm 6</span>
+          </div>
+          <h3 class="card-title">6. Peri Masalları</h3>
+          <div class="card-subtitle">Fairy Tales</div>
+          <p class="card-desc">Uçan sihirli perileri yönlendirin, kaldıraçları çektirin ve yeni nesil mekanizmaları çözün.</p>
+          <div class="card-tags">
+            <span class="card-tag">Sihirli Uçan Periler</span>
+            <span class="card-tag">Renkli Enerjiler</span>
+            <span class="card-tag">Modern Motor</span>
+          </div>
+          <button type="button" class="card-play-btn primary" data-id="fairytales">
+            <span class="btn-text">Bu Tapınağa Gir ▶</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ==========================================
+       CANLI OYUN VE CO-OP SAHNESİ (#gameView)
+       ========================================== -->
+  <div class="layout" id="gameView">
+    <main class="stage">
+      <header class="glass">
+        <div class="brand">
+          <h1><span>Ateş</span> ve <em>Su</em> <small id="gameSubtitle">· 1. Orman Tapınağı</small></h1>
+        </div>
+        
+        <button type="button" class="hub-nav-btn" id="openHubBtn" title="Ana Sayfaya / Tapınak Seçiciye Dön">
+          <svg class="i" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+          <span>Tapınak Kütüphanesi</span>
+          <span class="hub-active-tag" id="hubActiveTag">1. Orman</span>
+        </button>
+
+        <div class="top-right">
+          <span class="presence on pad-badge" id="padBadge" role="status">
+            <svg class="i" viewBox="0 0 24 24"><path d="M6 12h4M8 10v4M15 13h.01M18 11h.01"/><path d="M17.32 5H6.68a4 4 0 0 0-3.98 3.59L2 17a2 2 0 0 0 3.4 1.4L8 16h8l2.6 2.4A2 2 0 0 0 22 17l-.7-8.41A4 4 0 0 0 17.32 5z"/></svg>
+            <span id="padText"></span>
+          </span>
+          <span class="presence wait" id="presence"><i></i><span id="presenceText">Arkadaş Bekleniyor</span></span>
+          <span class="status" id="status">Bağlanıyor…</span>
+        </div>
+      </header>
+
+      <p id="role" class="role-badge"></p>
+      
+      <div class="hud glass" id="hud" aria-label="Canlı telemetri">
+        <span>RTT<b id="hudRtt">--</b></span>
+        <span>Jitter<b id="hudJitter">--</b></span>
+        <span>Kayıp<b id="hudLoss">--</b></span>
+        <span>FPS<b id="hudFps">--</b></span>
+        <span>Çözünürlük<b id="hudRes">--</b></span>
+        <span>Bitrate<b id="hudBps">--</b></span>
+        <span class="t">Aktarım<b id="hudTransport">--</b></span>
+      </div>
+
+      <div class="quality-bar glass" id="qualityBarWrap">
+        <label for="qualitySelect">Çözünürlük & Kalite:</label>
+        <select id="qualitySelect">
+          <option value="auto" selected>Otomatik (Ağ Hızına Göre)</option>
+          <option value="ultra">Ultra (1080p · 60 FPS)</option>
+          <option value="high">Yüksek (720p · 60 FPS)</option>
+          <option value="medium">Orta (540p · 60 FPS)</option>
+          <option value="low">Düşük (360p · 30 FPS)</option>
+        </select>
+        <span id="currentQualityBadge">720p (Otomatik)</span>
+      </div>
+
+      <p id="transport">Görüntü bağlanıyor…</p>
+
+      <div class="screen-container" id="screenContainer">
+        <video id="liveVideo" class="gameScreen" autoplay muted playsinline style="display:none"></video>
+        <img class="gameScreen" id="screen" alt="Canlı Oyun Yayını">
+        <button id="fsBtn" class="fs-toggle" title="Tam Ekran (F)">
+          <svg class="i" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+          <span id="fsLabel">Tam Ekran (F)</span>
+        </button>
+
+        <div class="touch-controls" id="touchControls" aria-label="Dokunmatik kontroller">
+          <button type="button" class="tc tc-left" data-bit="1" aria-label="Sol"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
+          <button type="button" class="tc tc-right" data-bit="2" aria-label="Sağ"><svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></button>
+          <button type="button" class="tc tc-jump" data-bit="4" aria-label="Zıpla"><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+        </div>
+      </div>
+
+      <div class="keys" id="keys"></div>
+
+      <div id="tools" class="glass">
+        <p>Arkadaşına bu bağlantıyı gönder:</p>
+        <a id="invite"></a>
+        <div class="tools-actions">
+          <button id="copy">Bağlantıyı kopyala</button>
+          <button id="reload" class="btn-secondary">Oyunu yeniden yükle</button>
+          <button id="stop" class="btn-secondary">Misafiri çıkar / bağlantıyı yenile</button>
+        </div>
+        <p><small id="saveInfo">İlerleme yedeği: bekleniyor</small></p>
+      </div>
+    </main>
+
+    <aside class="chat glass" id="chatDrawer" aria-label="Sohbet">
+      <div class="chat-head">
+        <span>Sohbet & Sesli İletişim</span>
+      </div>
+      <div class="voice" id="voice" aria-label="Sesli sohbet">
+        <button type="button" id="micBtn" aria-pressed="false" title="Mikrofonu aç veya kapat">
+          <svg class="i" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/></svg>
+          <span class="label">Mikrofonu Aç</span>
+        </button>
+        <button type="button" id="pttBtn" aria-pressed="false" title="Basılı tuttuğunda konuşursun">
+          <svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49M7.76 16.24a6 6 0 0 1 0-8.49M19.07 4.93a10 10 0 0 1 0 14.14M4.93 19.07a10 10 0 0 1 0-14.14"/></svg>
+          Bas-Konuş (V)
+        </button>
+        <label class="vol" for="voiceVol">
+          <svg class="i" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4zM15.54 8.46a5 5 0 0 1 0 7.07"/></svg>Arkadaş sesi
+          <input type="range" id="voiceVol" min="0" max="100" step="1" value="100">
+        </label>
+        <audio id="peerVoice" autoplay></audio>
+      </div>
+
+      <div class="chat-log" id="chatLog" role="log" aria-live="polite"></div>
+
+      <form class="chat-form" id="chatForm" autocomplete="off">
+        <input id="chatInput" maxlength="300" placeholder="Mesaj yaz…" aria-label="Mesaj">
+        <button type="submit" title="Gönder" aria-label="Gönder">
+          <svg class="i" viewBox="0 0 24 24"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg>
+        </button>
+      </form>
+    </aside>
+  </div>
+
+  <script src="/mask.js"></script>
+  <script src="/stream.js"></script>
+  <script>
+    const token = location.hash.slice(1);
+    let ws, role, sessionEpoch = null, lastUrl, seatRetries = 0;
+    const screen = document.querySelector('#screen');
+    const statusEl = document.querySelector('#status');
+    let inputSeq = 0;
+
+    function send(x, reliable) {
+      if (x.type === 'inputState' || x.type === 'key' || x.type === 'heartbeat') {
+        x.seq = ++inputSeq;
+        if (!reliable && receiver.input(x)) return true;
+      }
+      if (ws?.readyState === 1) ws.send(JSON.stringify(x));
+      return false;
+    }
+
+    const receiver = new CoopVideo(document.querySelector('#liveVideo'), screen, send, document.querySelector('#transport'));
+    window.__coopVideo = receiver;
+    const controls = new CoopControls(send), held = controls.held;
+    window.__coopControls = controls;
+
+    document.querySelector('#qualitySelect').addEventListener('change', e => {
+      receiver.setQuality(e.target.value);
+    });
+
+    const screenContainer = document.querySelector('#screenContainer');
+    const fsBtn = document.querySelector('#fsBtn');
+    function toggleFullscreen() {
+      if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+        if (screenContainer.requestFullscreen) screenContainer.requestFullscreen();
+        else if (screenContainer.webkitRequestFullscreen) screenContainer.webkitRequestFullscreen();
+      } else {
+        if (document.exitFullscreen) document.exitFullscreen();
+        else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+      }
+    }
+    fsBtn.addEventListener('click', toggleFullscreen);
+    function updateFsButton() {
+      const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+      document.querySelector('#fsLabel').textContent = isFs ? 'Pencereye Dön (F)' : 'Tam Ekran (F)';
+    }
+    document.addEventListener('fullscreenchange', updateFsButton);
+    document.addEventListener('webkitfullscreenchange', updateFsButton);
+    screen.addEventListener('dblclick', toggleFullscreen);
+    document.querySelector('#liveVideo').addEventListener('dblclick', toggleFullscreen);
+
+    function release() { controls.releaseAll(); }
+    function key(code, down) { return controls.key(code, down); }
+
+    function connect() {
+      ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/play?token=${encodeURIComponent(token)}`);
+      ws.binaryType = 'blob';
+
+      ws.onmessage = e => {
+        if (e.data instanceof Blob) {
+          receiver.noteFrame(e.data.size);
+          const next = URL.createObjectURL(e.data);
+          screen.onload = () => {
+            if (lastUrl) URL.revokeObjectURL(lastUrl);
+            lastUrl = next;
+            send({ type: 'frameAck' });
+          };
+          screen.src = next;
+          return;
+        }
+
+        const m = JSON.parse(e.data);
+        if (m.type === 'rtcOffer') {
+          (m.restart ? receiver.reoffer(m.offer) : receiver.offer(m.offer, m.voiceMid)).catch(() => receiver.fallback());
+        }
+        if (m.type === 'rtcIce') receiver.ice(m.candidate).catch(() => {});
+        if (m.type === 'rtcFallback') receiver.fallback(false);
+        if (m.type === 'qualityChanged') {
+          const b = document.querySelector('#currentQualityBadge');
+          if (b) b.textContent = `${m.label.split(' ')[0]} (${m.mode === 'auto' ? 'Otomatik' : 'Sabit'})`;
+        }
+
+        if (m.type === 'hello') {
+          role = m.role;
+          sessionEpoch = m.epoch;
+          console.log('[Connection] Hello received. Role:', role);
+
+          const hubBadge = document.querySelector('#hubRoleBadge');
+          const hubHint = document.querySelector('#hubRoleHint');
+          if (hubBadge) {
+            hubBadge.className = 'badge-role-pill ' + (role === 'host' ? 'host' : 'guest');
+            hubBadge.textContent = role === 'host' ? 'Rol: Ateş (Ev Sahibi)' : 'Rol: Su (Misafir)';
+          }
+          if (hubHint) {
+            hubHint.textContent = role === 'host' 
+              ? 'Ev Sahibi olarak istediğiniz oyunu seçip doğrudan başlatabilirsiniz.' 
+              : 'Misafir oyuncusunuz. Ev sahibi oyunu seçtiğinde ekranınız otomatik açılır.';
+          }
+
+          if (m.currentGame) {
+            syncHubState(m.currentGame, m.games?.find(g => g.id === m.currentGame)?.name);
+          }
+
+          seatRetries = 0;
+          controls.setSession(role, sessionEpoch);
+          statusEl.textContent = 'Bağlı';
+          
+          const roleEl = document.querySelector('#role');
+          roleEl.className = 'role-badge ' + (role === 'host' ? 'fire' : 'water');
+          roleEl.textContent = role === 'host' 
+            ? 'Sen Ateşsin · ← ↑ → ile oyna. Arkadaşın Su karakterini yönetir.' 
+            : 'Sen Susun · A / W / D ile oyna. Ev sahibi Ateş karakterini yönetir.';
+          
+          document.querySelector('#tools').style.display = role === 'host' ? 'block' : 'none';
+          document.querySelector('#keys').replaceChildren();
+          
+          for (const [label, code] of (role === 'host' ? [['←', 'ArrowLeft'], ['↑', 'ArrowUp'], ['→', 'ArrowRight']] : [['A', 'KeyA'], ['W', 'KeyW'], ['D', 'KeyD']])) {
+            const b = document.createElement('button');
+            b.textContent = label;
+            b.onpointerdown = ev => { ev.preventDefault(); b.setPointerCapture(ev.pointerId); key(code, true); };
+            b.onpointerup = b.onpointercancel = () => key(code, false);
+            document.querySelector('#keys').append(b);
+          }
+        }
+
+        if (m.type === 'saveStatus') {
+          document.querySelector('#saveInfo').textContent = m.keys 
+            ? `İlerleme yedeği: ${m.keys} kayıt · ${new Date(m.savedAt || Date.now()).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })}` 
+            : 'İlerleme yedeği: henüz kayıt yok';
+        }
+
+        if (m.type === 'gameChanged') {
+          syncHubState(m.gameId, m.gameName);
+          document.querySelector('#gameSubtitle').textContent = ' · ' + (m.gameSubtitle || m.gameName);
+          addChat('sys', 'Sistem', '🎮 Oyun Değiştirildi: ' + (m.gameName || m.gameId));
+          send({ type: 'rtcStart' });
+          return;
+        }
+
+        if (m.type === 'invite') {
+          document.querySelector('#invite').textContent = m.url;
+          document.querySelector('#invite').href = m.url;
+          const hil = document.querySelector('#hubInviteLink');
+          if (hil) hil.textContent = m.url;
+        }
+
+        if (m.type === 'presence') {
+          statusEl.textContent = m.guest ? 'İki oyuncu bağlı' : 'Misafir bekleniyor';
+          setFriend(role === 'host' ? m.guest : m.host);
+          const hp = document.querySelector('#hubPresence');
+          const hpt = document.querySelector('#hubPresenceText');
+          if (hp) {
+            const on = role === 'host' ? m.guest : m.host;
+            hp.className = 'presence ' + (on ? 'on' : 'wait');
+            if (hpt) hpt.textContent = on ? 'Arkadaşın Odada (Hazır)' : (role === 'guest' ? 'Ev Sahibi Bekleniyor' : 'Misafir Bekleniyor');
+          }
+        }
+
+        if (m.type === 'chatHistory') {
+          chatLog.replaceChildren();
+          friendOnline = null;
+          for (const c of m.messages) addChat(c);
+        }
+        if (m.type === 'chat') addChat(m);
+        if (m.type === 'pong') receiver.notePong(performance.now() - m.at);
+        if (m.type === 'error') statusEl.textContent = m.message;
+      };
+
+      ws.onclose = e => {
+        receiver.fallback(false);
+        release();
+        controls.setSession(null, null);
+        friendOnline = null;
+        setFriend(false, true);
+        const seatBusy = e.code === 4001 && /Seat occupied|Host connected/.test(e.reason) && seatRetries < 10;
+        statusEl.textContent = seatBusy ? 'Eski bağlantı kapanıyor, yeniden deneniyor…' : e.code === 4001 ? 'Bağlantı geçersiz veya başka oyuncu bağlı' : 'Bağlantı kesildi';
+        if (seatBusy) { seatRetries++; setTimeout(connect, 2000); }
+        else if (e.code !== 4001) setTimeout(connect, 1500);
+      };
+    }
+
+    document.addEventListener('keydown', e => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+      if ((e.key === 'f' || e.key === 'F') && !e.repeat && document.activeElement?.tagName !== 'INPUT') {
+        toggleFullscreen();
+        e.preventDefault();
+        return;
+      }
+      if (key(e.code, true)) e.preventDefault();
+    });
+    document.addEventListener('keyup', e => {
+      if (e.target.tagName === 'INPUT') return;
+      if (key(e.code, false)) e.preventDefault();
+    });
+    window.addEventListener('blur', release);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) release(); });
+
+    function clickGame(e) {
+      if (role) {
+        const r = e.currentTarget.getBoundingClientRect();
+        send({ type: 'click', x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height });
+      }
+    }
+    screen.onclick = clickGame;
+    document.querySelector('#liveVideo').onclick = clickGame;
+
+    const copyBtn = document.querySelector('#copy');
+    copyBtn.onclick = () => {
+      navigator.clipboard.writeText(document.querySelector('#invite').href);
+      const old = copyBtn.textContent;
+      copyBtn.textContent = 'Kopyalandı!';
+      setTimeout(() => copyBtn.textContent = old, 2000);
+    };
+
+    document.querySelector('#stop').onclick = () => send({ type: 'rotate' });
+    document.querySelector('#reload').onclick = () => { receiver.fallback(); send({ type: 'reload' }); };
+    setInterval(() => { if (ws?.readyState === 1 && !receiver.pc) send({ type: 'rtcStart' }); }, 2000);
+    connect();
+
+    const hud = { rtt: '#hudRtt', jitter: '#hudJitter', loss: '#hudLoss', fps: '#hudFps', res: '#hudRes', bps: '#hudBps', transport: '#hudTransport' };
+    for (const k in hud) hud[k] = document.querySelector(hud[k]);
+    receiver.onTelemetry = t => {
+      hud.rtt.textContent = t.rtt == null ? '--' : t.rtt + ' ms';
+      hud.jitter.textContent = t.jitter == null ? '--' : t.jitter + ' ms';
+      hud.loss.textContent = t.loss == null ? '--' : t.loss.toFixed(1) + ' %';
+      hud.fps.textContent = t.fps;
+      hud.res.textContent = t.res || '--';
+      hud.bps.textContent = t.bps ? (t.bps / 1e6).toFixed(1) + ' Mbps' : '--';
+      hud.transport.textContent = t.transport;
+    };
+    setInterval(() => { if (ws?.readyState === 1) send({ type: 'ping', at: performance.now() }); }, 2000);
+
+    const padBadge = document.querySelector('#padBadge');
+    controls.onPad = (label, id) => {
+      padBadge.classList.toggle('show', !!label);
+      padBadge.title = id;
+      document.querySelector('#padText').textContent = label ? `Gamepad Bağlandı (${label})` : '';
+    };
+
+    function enableTouch() { document.documentElement.classList.add('touch'); }
+    function checkTouch() {
+      if ('ontouchstart' in window || navigator.maxTouchPoints > 0 || (window.innerWidth && window.innerWidth <= 900) || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || location.search.includes('touch') || location.hash.includes('touch')) enableTouch();
+    }
+    checkTouch();
+    window.addEventListener('pointerdown', e => { if (e.pointerType === 'touch' || (window.innerWidth && window.innerWidth <= 900)) enableTouch(); }, { capture: true, passive: true });
+    window.addEventListener('resize', checkTouch);
+    document.addEventListener('gesturestart', e => e.preventDefault());
+    controls.bindTouch(document.querySelector('#touchControls'));
+
+    const voice = new CoopVoice({
+      audio: document.querySelector('#peerVoice'),
+      micBtn: document.querySelector('#micBtn'),
+      pttBtn: document.querySelector('#pttBtn'),
+      volume: document.querySelector('#voiceVol'),
+      onMessage: text => addChat({ role: 'sys', text })
+    });
+    receiver.onVoice = tx => voice.attach(tx);
+    window.__coopVoice = voice;
+
+    const chatLog = document.querySelector('#chatLog');
+    const chatInput = document.querySelector('#chatInput');
+    let friendOnline = null;
+
+    function addChat(m) {
+      const el = document.createElement('div');
+      if (m.role === 'sys') {
+        el.className = 'msg sys';
+        el.textContent = m.text;
+      } else {
+        el.className = 'msg ' + m.role + (m.role === role ? ' me' : '');
+        const who = document.createElement('small');
+        who.textContent = m.sender + ' · ' + new Date(m.at).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+        const body = document.createElement('span');
+        body.textContent = m.text;
+        el.append(who, body);
+      }
+      const stick = chatLog.scrollHeight - chatLog.scrollTop - chatLog.clientHeight < 60;
+      chatLog.append(el);
+      while (chatLog.children.length > 200) chatLog.firstChild.remove();
+      if (stick || m.role === role) chatLog.scrollTop = chatLog.scrollHeight;
+    }
+
+    function setFriend(online, silent) {
+      const name = role === 'host' ? 'Su' : 'Ateş';
+      const badge = document.querySelector('#presence');
+      badge.className = 'presence ' + (online ? 'on' : 'wait');
+      document.querySelector('#presenceText').textContent = online 
+        ? 'Arkadaşın Bağlandı (' + name + ')' 
+        : (role === 'guest' ? 'Ev Sahibi Bekleniyor' : 'Arkadaş Bekleniyor (Link Panoda)');
+      if (!silent && friendOnline !== online && (online || friendOnline !== null)) {
+        addChat({ role: 'sys', text: online ? 'Arkadaşın (' + name + ') odaya bağlandı.' : 'Arkadaşın (' + name + ') bağlantısı koptu.' });
+      }
+      friendOnline = online;
+    }
+
+    document.querySelector('#chatForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const text = chatInput.value.trim();
+      if (text) { send({ type: 'chat', text }); chatInput.value = ''; }
+    });
+    chatInput.addEventListener('focus', release);
+
+    // ==========================================
+    // VIEW CONTROLLER: #hubView vs #gameView
+    // ==========================================
+    const hubView = document.querySelector('#hubView');
+    const gameView = document.querySelector('#gameView');
+    const openHubBtn = document.querySelector('#openHubBtn');
+    const heroPlayBtn = document.querySelector('#heroPlayBtn');
+    const hubActiveTag = document.querySelector('#hubActiveTag');
+    const hubInviteLink = document.querySelector('#hubInviteLink');
+    const hubCopyBtn = document.querySelector('#hubCopyBtn');
+
+    let activeGameId = 'forest';
+
+    function setView(view) {
+      console.log('[View] Switching to:', view);
+      if (view === 'game') {
+        document.body.classList.add('in-game');
+        if (receiver?.video?.srcObject) receiver.video.play().catch(() => {});
+        if (ws?.readyState === 1 && !receiver.pc) send({ type: 'rtcStart' });
+      } else {
+        document.body.classList.remove('in-game');
+      }
+    }
+
+    if (openHubBtn) openHubBtn.addEventListener('click', () => setView('hub'));
+    if (heroPlayBtn) heroPlayBtn.addEventListener('click', () => setView('game'));
+
+    if (hubCopyBtn) {
+      hubCopyBtn.addEventListener('click', () => {
+        if (hubInviteLink && hubInviteLink.textContent && hubInviteLink.textContent.startsWith('http')) {
+          navigator.clipboard.writeText(hubInviteLink.textContent);
+          const prev = hubCopyBtn.textContent;
+          hubCopyBtn.textContent = 'Kopyalandı!';
+          setTimeout(() => hubCopyBtn.textContent = prev, 2000);
+        }
+      });
+    }
+
+    function syncHubState(gameId, gameName) {
+      activeGameId = gameId;
+      const tagText = gameName ? gameName.split('·')[0].trim() : (gameId === 'forest' ? '1. Orman' : gameId);
+      if (hubActiveTag) hubActiveTag.textContent = tagText;
+
+      document.querySelectorAll('.game-card').forEach(card => {
+        const cid = card.getAttribute('data-id');
+        const btn = card.querySelector('.card-play-btn');
+        const textEl = card.querySelector('.btn-text');
+        if (cid === gameId) {
+          card.classList.add('active-card');
+          if (btn) {
+            btn.className = 'card-play-btn active';
+            if (textEl) textEl.textContent = '▶ Odaya Gir (Şu An Oynanıyor)';
+          }
+        } else {
+          card.classList.remove('active-card');
+          if (btn) {
+            btn.className = 'card-play-btn primary';
+            if (textEl) textEl.textContent = 'Bu Tapınağa Gir ▶';
+          }
+        }
+      });
+    }
+
+    function handleEnterGame(targetId) {
+      if (!targetId) targetId = activeGameId || 'forest';
+      console.log('[Hub] Entering game:', targetId, 'Role:', role);
+      if (role === 'host' && targetId !== activeGameId) {
+        send({ type: 'switchGame', gameId: targetId });
+      }
+      setView('game');
+    }
+
+    // Attach click listeners to cards and buttons
+    document.querySelectorAll('.game-card').forEach(card => {
+      const targetId = card.getAttribute('data-id');
+      card.addEventListener('click', e => {
+        handleEnterGame(targetId);
+      });
+      const btn = card.querySelector('.card-play-btn');
+      if (btn) {
+        btn.addEventListener('click', e => {
+          e.stopPropagation();
+          handleEnterGame(targetId);
+        });
+      }
+    });
+
+  </script>
+</body>
+</html>

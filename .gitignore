@@ -1,3 +1,25 @@
+# -------------------------------------------------------------
+# WebRTC Co-op Streamer - Git Ignore
+# Sadece motor, mimari ve altyapı kodları Git'e yüklenir.
+# Telifli oyun dosyaları, yerel oturumlar ve binary'ler hariç tutulur.
+# -------------------------------------------------------------
+
+# Telifli Oyun Dosyaları & Yerel Oturum Verileri
 local/
+games/
+
+# Geçici Loglar, Çekimler ve Yedekler
+*.log
+*.bak
+*.png
+*.jpg
+*.jpeg
+diagnostic.jpg
+
+# Bağımlılıklar
 node_modules/
-*-check.png
+dist/
+
+# Sistem Çöp Dosyaları
+.DS_Store
+Thumbs.db

@@ -59,7 +59,7 @@ async function createStream(page,send){
       const {offer,voiceMid}=await frame.evaluate(async id=>{
         const canvas=document.querySelector('#container canvas')||[...document.querySelectorAll('canvas')].filter(c=>c.isConnected&&c.width>=600&&c.height>=400).sort((a,b)=>b.width*b.height-a.width*a.height)[0]||[...document.querySelectorAll('canvas')].filter(c=>c.isConnected&&c.width>=300&&c.height>=200)[0];
         if(!canvas)throw new Error('Game canvas not ready');
-        const stream=canvas.captureStream(60);
+        const stream=/** @type {any} */ (canvas).captureStream(60);
         const pc=new RTCPeerConnection({iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302','stun:stun.cloudflare.com:3478']}]});
         globalThis.__coopPeers??=new Map();
         // Voice relay: every viewer's voice receiver feeds the other viewer's voice sender (no mixing, two seats only).
@@ -111,7 +111,7 @@ async function createStream(page,send){
         const offer=await pc.createOffer();await pc.setLocalDescription(offer);return {offer:{type:offer.type,sdp:offer.sdp},voiceMid:voiceTx.mid};
       },id);
       send(ws,{type:'rtcOffer',offer,voiceMid});
-    }catch(e){await close(ws);send(ws,{type:'rtcFallback'});console.error('Video fallback:',e.message.slice(0,180))}
+    }catch(e){await close(ws);send(ws,{type:'rtcFallback'});console.error('Video fallback:',/** @type {any} */ (e).message?.slice(0,180))}
     finally{ws.rtcStarting=false}
   }
   async function answer(ws,answer){if(!ws.rtcId||typeof answer?.sdp!=='string'||answer.sdp.length>24000||answer.type!=='answer')return;await ws.rtcFrame.evaluate(async({id,answer})=>{const entry=globalThis.__coopPeers?.get(id);if(!entry)return;await entry.pc.setRemoteDescription(answer);for(const ice of entry.pending)await entry.pc.addIceCandidate(ice);entry.pending=[];globalThis.__coopRelayVoice?.()},{id:ws.rtcId,answer})}

@@ -1,1 +1,22 @@
-{"name":"forest-temple-remote-coop","private":true,"version":"1.0.0","scripts":{"start":"node features/session/index.cjs","test":"node --test core/input.test.cjs core/rules.test.cjs core/mask.test.cjs core/save.test.cjs","test:live":"node features/session/verify.cjs","test:ui":"node features/session/browser-check.cjs"},"dependencies":{"playwright":"1.62.1","ws":"8.18.3"},"devDependencies":{"jpeg-js":"0.4.4"}}
+{
+  "name": "webrtc-coop-streamer",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "start": "node features/session/index.cjs",
+    "setup-games": "node scripts/setup-games.cjs",
+    "test": "node --test core/input.test.cjs core/rules.test.cjs core/mask.test.cjs core/save.test.cjs",
+    "test:live": "node features/session/verify.cjs",
+    "test:ui": "node features/session/browser-check.cjs",
+    "typecheck": "tsc -p jsconfig.json"
+  },
+  "dependencies": {
+    "playwright": "1.62.1",
+    "ws": "8.18.3"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.5",
+    "jpeg-js": "0.4.4",
+    "typescript": "^7.0.2"
+  }
+}

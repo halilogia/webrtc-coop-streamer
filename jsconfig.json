@@ -1,0 +1,31 @@
+{
+  "compilerOptions": {
+    "checkJs": true,
+    "noEmit": true,
+    "target": "ES2022",
+    "module": "Node16",
+    "moduleResolution": "Node16",
+    "allowJs": true,
+    "noImplicitAny": false,
+    "strictNullChecks": false,
+    "skipLibCheck": true,
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "types": ["node"]
+  },
+  "include": [
+    "globals.d.ts",
+    "core/**/*.cjs",
+    "features/**/*.cjs",
+    "shared/**/*.js"
+  ],
+  "exclude": [
+    "node_modules",
+    "local",
+    "dist",
+    "**/*.test.cjs",
+    "**/browser-check.cjs",
+    "**/sandbox-check.cjs",
+    "**/probe.cjs",
+    "**/verify.cjs"
+  ]
+}
