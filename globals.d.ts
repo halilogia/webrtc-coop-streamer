@@ -20,6 +20,17 @@ interface Window {
   playBtn?: any;
   fbrqSA?: any;
   __audioHooked?: any;
+  setView?: any;
+  __coopControls?: any;
+}
+
+interface Document {
+  webkitFullscreenElement?: any;
+  webkitExitFullscreen?: any;
+}
+
+interface Element {
+  webkitRequestFullscreen?: any;
 }
 
 interface Navigator {

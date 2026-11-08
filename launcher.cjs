@@ -1,3 +1,4 @@
+// @ts-mandatory: Node.js launcher CLI script without typescript transpilation step
 const { spawn } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -11,9 +12,10 @@ if (fs.existsSync(sessionFile)) {
 }
 
 console.log('============================================================');
-console.log('   ATES VE SU (FOREST TEMPLE) - UZAKTAN CO-OP BASLATICI');
+console.log('   ATES VE SU (6 TAPINAK) - BIRLESIK OYUN BASLATICI');
+console.log('   Tek Oyunculu ve Cok Oyunculu (Uzaktan Co-op)');
 console.log('============================================================');
-console.log('Sunucu ve baglanti baslatiliyor, lutfen bekleyin...\n');
+console.log('Oyun sunucusu ve baglanti baslatiliyor, lutfen bekleyin...\n');
 
 const serverProc = spawn('node', ['features/session/index.cjs'], {
   cwd: root,
@@ -33,13 +35,13 @@ function checkSession() {
 
     if (s.hostUrl && !openedBrowser) {
       openedBrowser = true;
-      console.log('[1/2] Ev sahibi ekrani (Ates) tarayicinizda aciliyor...');
+      console.log('[1/2] Oyun Menusu tarayicinizda aciliyor...');
       spawn('cmd.exe', ['/c', 'start', '', s.hostUrl], { detached: true, stdio: 'ignore' });
     }
 
     if (s.guestUrl && !s.guestUrl.includes('api.trycloudflare.com') && !copiedLink) {
       copiedLink = true;
-      console.log('[2/2] Arkadasinizin davet linki hazirlandi!');
+      console.log('[2/2] Cok oyunculu arkadas davet linkiniz hazirlandi!');
 
       // Copy to clipboard via PowerShell
       const ps = spawn('powershell.exe', [
@@ -51,18 +53,18 @@ function checkSession() {
 
       ps.on('close', () => {
         console.log('\n============================================================');
-        console.log('  >>> [OK] OYUN BASARIYLA BASLATILDI! <<<');
+        console.log('  >>> [OK] ATES VE SU BASARIYLA BASLATILDI! <<<');
         console.log('============================================================');
-        console.log('  1. Ev Sahibi (Ates): Tarayicinizda acildi.');
-        console.log('  2. Arkadas Linki (Su): PANONUZA KOPYALANDI!');
+        console.log('  1. Oyun Menusu: Tarayicinizda acildi.');
+        console.log('     * Tek Oyunculu: Ayni PC, 0 gecikme, cevrimdisi.');
+        console.log('     * Cok Oyunculu: Uzaktan esli oyun, sesli iletisim.');
         console.log('');
-        console.log('  Arkadasinizla oynamak icin:');
-        console.log('  Discord, WhatsApp veya sohbetinize gidip');
-        console.log('  CTRL + V (Yapistir) ile linki arkadasiniza gonderin:');
-        console.log('');
-        console.log('  ' + s.guestUrl);
+        console.log('  2. Cok Oyunculu Oynayacaksaniz:');
+        console.log('     Arkadas linki PANONUZA KOPYALANDI!');
+        console.log('     CTRL + V ile arkadasiniza gonderebilirsiniz:');
+        console.log('     ' + s.guestUrl);
         console.log('============================================================');
-        console.log('  ONEMLI: Oyun boyunca bu siyah pencereyi ACIK TUTUN.');
+        console.log('  ONEMLI: Oyun boyunca bu konsol penceresini ACIK TUTUN.');
         console.log('  Oyunu kapatmak istediginizde bu pencereyi kapatabilirsiniz.');
         console.log('============================================================\n');
       });

@@ -1,0 +1,19 @@
+{
+  "version": 2,
+  "test_obligations": {
+    "pending": {}
+  },
+  "doc_obligations": {
+    "pending": {}
+  },
+  "review_obligations": {
+    "pending": {}
+  },
+  "resolution_intents": [],
+  "sessions": {
+    "codex:01a1bb01-2c89-72b3-905b-70b911989b23": {
+      "stop_retries": 0
+    }
+  },
+  "stop_retries": 0
+}
