@@ -1,92 +1,119 @@
+<div align="center">
+
 # 🎮 WebRTC Co-op Streamer
 
-[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
+**Turn local 2-player same-keyboard web games into low-latency (60 FPS WebRTC) online co-op sessions.**  
+An open-source, ad-free streaming engine and game lobby powered by Headless Chromium, WebRTC Canvas/Audio capture, WebSockets, and Cloudflare Quick Tunnels.
+
+[![License: GPL-3.0](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 [![TypeCheck](https://img.shields.io/badge/TypeCheck-checkJs%20passing-brightgreen.svg)](jsconfig.json)
 [![WebRTC](https://img.shields.io/badge/WebRTC-60%20FPS%20Canvas-orange.svg)](ARCHITECTURE.md)
 [![Cloudflare Tunnel](https://img.shields.io/badge/Tunnel-Cloudflare%20QUIC-F38020.svg)](ARCHITECTURE.md)
 
-Yerel 2 oyunculu (aynı klavyeden oynanan) web oyunlarını internet üzerinden **sıfır gecikmeli (WebRTC 60 FPS)** eşli oyuna dönüştüren, telifsiz, açık kaynaklı yayın motoru ve oyun odası platformu.
+<br>
+
+<img src="screenshots/1_main_menu.png" alt="WebRTC Co-op Streamer Main Menu" width="390" /> <img src="screenshots/4_coop_lobby.png" alt="WebRTC Co-op Lobby" width="390" />
+
+</div>
+
+---
+
+## ✨ Overview & Features
 
 ```mermaid
 flowchart LR
-    A["Headless Chromium (Yerel Oyun Motoru)"] -->|Canvas captureStream 60fps| B["WebRTC MediaStream"]
+    A["Headless Chromium (Local Game Engine)"] -->|Canvas captureStream 60fps| B["WebRTC MediaStream"]
     A -->|AudioNode Destination| B
-    B -->|P2P WebRTC / Video + Ses| C["Ev Sahibi Tarayıcısı (Ateş - Ok Tuşları)"]
-    B -->|Cloudflare Quick Tunnel| D["Misafir Mobil/Web (Su - Dokunmatik / WASD)"]
+    B -->|P2P WebRTC Video + Audio| C["Host Browser (Player 1 - Arrow Keys)"]
+    B -->|Cloudflare Quick Tunnel| D["Guest Mobile/Web (Player 2 - Touch / WASD)"]
     C -->|WebSocket Bitmask| A
     D -->|WebSocket Bitmask| A
 ```
 
+- **60 FPS WebRTC Streaming & Zero Port Forwarding:** Streams game canvas and audio directly over WebRTC, using Cloudflare Quick Tunnels (`https://`) so guests can join from any browser or mobile device without port forwarding or a static IP.
+- **6-Temple Local Game Launcher:** Supports loading the 6 classic co-op temple games locally from disk (`~0.2 s` startup) with zero ads, cookie banners, or third-party portal lag.
+- **Conflict-Free Controls (Keyboard, Gamepad & Multi-Touch):**
+  - Player 1 uses **Arrow Keys**; Player 2 uses **WASD**, **Gamepad** (Xbox/PlayStation left stick or D-pad + A/Cross), or an adaptive **multi-touch overlay** on mobile (`touch-action: none`).
+  - Inputs from keyboard, gamepad, and touch are merged via bitwise `OR`, and full input snapshots are sent at `20 Hz` (`50 ms`) with `250 ms` server-side stale-key release to prevent stuck keys.
+- **Resilient Reconnection:** Automatically attempts up to 3 WebRTC ICE restarts on `disconnected` (`2 s` grace) or `failed` states before falling back to JPEG frames, with `5 s` WebSocket ping/pong keepalive.
+- **Echo-Isolated Voice Chat:** Optional peer-to-peer microphone relay over a dedicated WebRTC audio transceiver with Push-to-Talk (`V`) and an independent volume slider (`<audio id="peerVoice">`).
+- **Persistent Save State:** Mirrors game `localStorage` keys (`fb-*`, `fbrq_*`, `fbwg*`) atomically to `local/save.json` (with `save.json.bak`) every `3 s` on change, restoring missing keys on startup.
+
 ---
 
-## ⚡ Hızlı Başlangıç (Quick Start)
+## 🛠️ Tech Stack
 
-### 1. Bağımlılıkları Yükleyin
+| Layer | Technology |
+| :--- | :--- |
+| **Runtime & Engine** | Node.js, Playwright (`1.62.1`), Headless Chromium |
+| **Transport & Signaling** | WebRTC (`MediaStream`, `RTCPeerConnection`), WebSockets (`ws`), Cloudflare Quick Tunnel |
+| **Testing & Type Safety** | Node built-in test runner (`node --test`), TypeScript `checkJs` (`jsconfig.json`), `jpeg-js` |
+
+---
+
+## 🚀 Installation & Quick Start
+
+### 1. Install Dependencies
+
 ```bash
+git clone https://github.com/halilogia/webrtc-coop-streamer.git
+cd webrtc-coop-streamer
 npm install
 ```
 
-### 2. Yerel Oyun Paketlerini Kurun
-Motor telif haklarına saygı duyar; telifli oyun dosyaları repoda yer almaz. Oyun paketlerini yerel diskinize tek tıkla kurmak için:
+### 2. Set Up Local Game Packages
+
+This repository respects copyright and **does not** bundle copyrighted game files. Download/configure the local game assets to disk:
+
 ```bash
 npm run setup-games
 ```
 
-### 3. Odayı Başlatın
+### 3. Start a Co-op Session
+
 ```bash
 npm start
 ```
-Terminalde oluşan `hostUrl` adresini tarayıcınızda açın, `guestUrl` davet bağlantısını arkadaşınıza gönderin. Port açmaya veya statik IP'ye gerek yoktur.
+
+Open the generated `hostUrl` in your browser and share the `guestUrl` invite link with your co-op partner.
+
+### Testing & Verification
+
+```bash
+npm test              # Unit tests (input, rules, mask, save)
+npm run typecheck     # TypeScript checkJs verification (tsc -p jsconfig.json)
+npm run test:live     # Live protocol check with two clients (game running on tutorial level)
+npm run test:ui       # Dual browser interface verification
+```
+
+> **Sandbox Benchmark:** `node features/session/sandbox-check.cjs` launches two sandboxed Chrome processes and records `60 s` of compositor FPS, decoder stats, and a 30-FPS gate into `local/sandbox-performance.json` (supports `MEASURE_SECONDS`, `START_LEVEL=1`, `KEEP_OPEN=0`).
 
 ---
 
-## 🌟 Temel Özellikler
+## 📁 Project Structure
 
-- **6 Tapınaklı Oyun Kütüphanesi:** Orijinal serinin 6 oyununu (Orman, Işık, Buz, Kristal, Elementler, Masallar) tek tıkla odaya yükleme.
-- **%100 Yerel ve Reklamsız:** Tüm oyunlar yerel diskten sunulur (~0.2 sn açılış süresi). Üçüncü taraf reklam ağları, çerez onayları veya harici portal gecikmeleri yoktur.
-- **Kusursuz Tuş Ayrımı:** Oyuncu 1 (Ateş) Ok Tuşları ile, Oyuncu 2 (Su) WASD veya sanal dokunmatik kontrollerle oynar; tuş çakışması yaşanmaz.
-- **Ses Yankı İzolasyonu:** Oyun sesi ve oyuncuların mikrofon sesleri yankı yapmadan doğrudan WebRTC üzerinden aktarılır.
-- **Kalıcı İlerleme:** Oyuncuların seviye kayıtları (`localStorage`) `local/save.json` dosyasında otomatik yedeklenir.
-- **Tip Güvenliği:** Proje genelinde `checkJs: true` aktif edilmiştir (`npm run typecheck`).
-
----
-
-## 📚 Dokümantasyon
-
-| Doküman | Açıklama |
-| :--- | :--- |
-| [ARCHITECTURE.md](ARCHITECTURE.md) | Katmanlı mimari, WebRTC/WebSocket veri akışı ve güvenlik sınırları |
-| [ROADMAP.md](ROADMAP.md) | Proje sürüm geçmişi ve gelecek vizyonu |
-| [CHANGELOG.md](CHANGELOG.md) | Keep a Changelog standardında sürüm tarihçesi |
-| [KNOWLEDGE.md](KNOWLEDGE.md) | Mühendislik hafızası, kritik gotchas ve mimari kararlar (ADR) |
-| [TASKS.md](TASKS.md) | Tamamlanan ve sıradaki mühendislik görevleri |
-| [SKILLS.md](SKILLS.md) | Geliştirme sürecinde kullanılan beceri ve standartlar |
-| [LICENSE](LICENSE) | GNU General Public License v3.0 |
+```text
+webrtc-coop-streamer/
+├── core/               # Input bitmasking, game rules, save state, adblock, chat, screencast
+├── features/
+│   ├── session/        # Session server, verification, browser & sandbox checks
+│   └── stream/         # WebRTC / JPEG streaming pipeline
+├── shared/             # Browser client UI (index.html, app.js, stream.js, style.css)
+├── scripts/            # Game setup and utility scripts
+├── pipelines/          # Build/automation pipelines
+├── plugins/            # Extension modules
+├── screenshots/        # UI & gameplay screenshots
+├── launcher.cjs        # Desktop launcher entrypoint
+├── offline.cjs         # Offline mode runner
+├── jsconfig.json       # checkJs TypeScript configuration
+└── package.json
+```
 
 ---
 
-## ⚖️ Yasal Uyarı
-Bu proje yalnızca bir **yayın ve eşli oyun motorudur**. Ateş ve Su oyunlarının isim, görsel ve ses hakları Oslo Albet / Agame / Spil Games'e aittir. Bu repository hiçbir telifli oyun dosyasını barındırmaz ve dağıtmaz.
+## ⚖️ Legal Notice & License
 
----
+This project is strictly a **streaming and co-op input engine**. All names, artwork, and audio of *Fireboy and Watergirl* belong to Oslo Albet / Agame / Spil Games. No copyrighted game files are hosted or distributed in this repository.
 
-## Controls and resilience
-
-- **Gamepad:** plug in or wake a controller (press any button) and the header shows "Gamepad Bağlandı (Xbox / PlayStation / ...)". Left stick (deadzone 0.25) or D-pad left/right move, A / Cross, D-pad up or stick up jump. Keyboard, gamepad and touch are merged with OR, so releasing one device never releases a direction another still holds.
-- **Touch:** on touch devices a left/right pad and a large jump button appear over the game (hidden on desktop). They are multi-touch, a finger can slide between buttons, and `touch-action: none`, no-zoom viewport and `overscroll-behavior` stop scrolling, pinch zoom and pull-to-refresh from stealing the gesture.
-- **Stuck keys:** the page sends the full input state at least every 50 ms (20 Hz) even when nothing changed, edges are duplicated over the reliable WebSocket, and the server releases every key of a client that was silent for 250 ms. A lost UDP packet therefore corrects itself on the next snapshot.
-- **Reconnect:** if the WebRTC state becomes `disconnected` (2 s grace) or `failed`, the page asks the host for an ICE restart on the same connection (up to 3 attempts). Only after that does it drop to the JPEG fallback and negotiate a fresh connection. WebSocket drops reconnect automatically; a half-open socket is terminated by a 5 s ping so the seat frees quickly.
-
-## Voice chat
-
-Each player can switch the microphone on in the chat panel ("Mikrofonu Aç"). The mic rides on a dedicated audio transceiver of the existing WebRTC connection; the host's game page relays it to the other player (no mixing, no recording, nothing is stored). "Bas-Konuş (V)" makes the mic transmit only while V is held. The friend's voice plays in its own `<audio id="peerVoice">` with its own volume slider, separate from the game sound. Browsers only allow microphones on `https://` or `localhost`; the tunnel link is https. Voice needs the WebRTC video path (not the JPEG fallback).
-
-## Save state
-
-The persistent Chrome profile (`local/chrome-profile`) keeps the game's localStorage. The server additionally mirrors the game keys (`fb-*`, `fbrq_*`, `fbwg*`) into `local/save.json` every 3 s when they change (previous version kept as `save.json.bak`, written atomically, empty reads never overwrite a backup). On start, any backed-up key that is missing from the profile is restored before the game boots, so deleting the profile does not lose progress. The host can download the file from `/save.json?token=<hostToken>`; the host page shows the last backup time.
-
-Tests: `npm test`. With the game running in its first tutorial level, `npm run test:live` checks two real protocol clients, including one via the public tunnel, using character positions in game frames. `npm run test:ui` checks the two browser interfaces. Real remote-PC testing is separate from same-PC/tunnel tests. `local/` is ignored and contains the private Chrome profile, session secrets, screenshots and tunnel logs.
-
-`node features/session/sandbox-check.cjs` opens two visible, independent Chrome processes with separate browser contexts and Chromium sandboxing enabled. The guest opens the public invitation. After video connects and a 10-second warmup, it records 60 seconds of compositor `presentedFrames`, per-second FPS, decoder statistics, screenshots, and a 30-FPS gate in `local/sandbox-performance.json`. The windows remain open. This shares the physical CPU, GPU and network; it is not a pair of VMs or remote physical computers. The video peer path can remain local even though signaling traverses the public tunnel. `MEASURE_SECONDS` changes the duration. `START_LEVEL=1` clicks the first tutorial node when the level-selection map is open. `KEEP_OPEN=0` closes the test windows after measurement.
-
-Sources: https://www.agame.com/game/fireboy-and-watergirl-the-forest-temple · https://github.com/cranebeaker/coop-anything · https://github.com/cloudflare/cloudflared/releases/tag/2026.10.3
+- **Documentation:** [ARCHITECTURE.md](ARCHITECTURE.md) · [ROADMAP.md](ROADMAP.md) · [CHANGELOG.md](CHANGELOG.md) · [KNOWLEDGE.md](KNOWLEDGE.md) · [TASKS.md](TASKS.md) · [SKILLS.md](SKILLS.md)
+- **License:** GNU General Public License v3.0 — see [LICENSE](LICENSE).
